@@ -5,19 +5,38 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.awakaxis.coldmod.ColdModCommon;
 import net.awakaxis.coldmod.ColdModRegistry;
+import net.awakaxis.coldmod.LocalPlayerExt;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public abstract class GuiMixin {
+
+    @Shadow
+    @Final
+    private Minecraft minecraft;
+
+    @ModifyExpressionValue(method = "renderCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getTicksFrozen()I"))
+    private int coldmod$modifyTicksFrozen(int original) {
+        return Math.max(original, ((LocalPlayerExt)minecraft.player).coldmod$getTicksFreezingCold());
+    }
+
+    @ModifyExpressionValue(method = "renderCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getPercentFrozen()F"))
+    private float coldmod$modifyPercentFrozen(float original) {
+        LocalPlayerExt localPlayerExt = ((LocalPlayerExt) minecraft.player);
+        return Math.max(original, (float) localPlayerExt.coldmod$getTicksFreezingCold() / localPlayerExt.coldmod$getMaxTicksFreezingCold());
+    }
 
     @ModifyExpressionValue(method = {"renderPlayerHealth", "renderHealthLevel"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
     private double coldmod$modifyMaxHealth(double original, @Local Player player) {

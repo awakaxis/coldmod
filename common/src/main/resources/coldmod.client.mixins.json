@@ -6,7 +6,8 @@
   "compatibilityLevel": "JAVA_18",
   "client": [
     "EffectRenderingInventoryScreenMixin",
-    "GuiMixin"
+    "GuiMixin",
+    "LocalPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
