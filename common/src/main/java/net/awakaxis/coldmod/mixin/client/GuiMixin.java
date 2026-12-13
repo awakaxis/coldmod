@@ -1,0 +1,59 @@
+package net.awakaxis.coldmod.mixin.client;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.awakaxis.coldmod.ColdModCommon;
+import net.awakaxis.coldmod.ColdModRegistry;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(Gui.class)
+public abstract class GuiMixin {
+
+    @ModifyExpressionValue(method = {"renderPlayerHealth", "renderHealthLevel"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
+    private double coldmod$modifyMaxHealth(double original, @Local Player player) {
+        AttributeInstance attribute = player.getAttribute(Attributes.MAX_HEALTH);
+        if (attribute != null) {
+            for (AttributeModifier modifier : attribute.getModifiers()) {
+                if (modifier.is(ColdModRegistry.MobEffects.FROSTBITE_ATTRIBUTE_ID)) return original + -modifier.amount();
+            }
+        }
+        return original;
+    }
+
+    @Inject(method = "renderHearts", at = @At(value = "JUMP", opcode = 167, ordinal = 5, shift = At.Shift.BEFORE))
+    private void coldmod$renderHearts(GuiGraphics guiGraphics, Player player, int x, int y, int height, int offsetHeartIndex, float maxHealth, int currentHealth, int displayHealth, int absorptionAmount, boolean renderHighlight, CallbackInfo ci, @Local(ordinal = 13) int k1, @Local(ordinal = 14) int l1, @Local(ordinal = 15) int i2) {
+        double value = 0;
+        AttributeInstance attribute = player.getAttribute(Attributes.MAX_HEALTH);
+        if (attribute != null) {
+            for (AttributeModifier modifier : attribute.getModifiers()) {
+                if (modifier.is(ColdModRegistry.MobEffects.FROSTBITE_ATTRIBUTE_ID)) value = -modifier.amount();
+            }
+        }
+        if (value == 0) return;
+
+        final float minFrostbite = (float) (maxHealth - value - 1);
+        if (i2 < maxHealth && i2 >= minFrostbite) {
+            RenderSystem.enableBlend();
+            if (i2 == minFrostbite) { // current heart lies on the same container as a regular half-heart
+                guiGraphics.blitSprite(ColdModCommon.id("hud/heart/frostbite_half_inverted"), k1, l1, 9, 9);
+            } else {
+                if (i2 + 1 == maxHealth) { // last frostbite heart is a half heart
+                    guiGraphics.blitSprite(ColdModCommon.id("hud/heart/frostbite_half"), k1, l1, 9, 9);
+                } else {
+                    guiGraphics.blitSprite(ColdModCommon.id("hud/heart/frostbite_full"), k1, l1, 9, 9);
+                }
+            }
+            RenderSystem.disableBlend();
+        }
+    }
+}
