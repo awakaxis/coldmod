@@ -1,0 +1,12 @@
+{
+  "event.mob_effect.frostbite": {
+    "subtitle": "subtitles.event.mob_effect.frostbite",
+    "sounds": [
+      "coldmod:mob_effect/frostbite1",
+      "coldmod:mob_effect/frostbite2",
+      "coldmod:mob_effect/frostbite3",
+      "coldmod:mob_effect/frostbite4",
+      "coldmod:mob_effect/frostbite5"
+    ]
+  }
+}

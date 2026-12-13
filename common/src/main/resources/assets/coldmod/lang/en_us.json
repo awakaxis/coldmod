@@ -4,6 +4,7 @@
   "effect.coldmod.cold.frozen": "Freezing!",
   "effect.coldmod.cold.howdidwegethere": "ULTRA COLD!!!",
   "effect.coldmod.frostbite": "Frostbite",
+  "subtitles.event.mob_effect.frostbite": "Frostbite worsens",
   "enchantment.level.11": "XI",
   "enchantment.level.12": "XII"
 }

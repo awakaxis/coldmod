@@ -6,10 +6,13 @@ import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+
+import java.util.function.Supplier;
 
 public class ColdModRegistry {
     public static class MobEffects {
@@ -26,11 +29,21 @@ public class ColdModRegistry {
                 ColdModCommon.id("frostbite"),
                 () -> new FrostbiteMobEffect(MobEffectCategory.HARMFUL, 0x005998)
                         .addAttributeModifier(Attributes.MAX_HEALTH, FROSTBITE_ATTRIBUTE_ID, -1f, AttributeModifier.Operation.ADD_VALUE)
+                        .withSoundOnAdded(SoundEvents.FROSTBITE_APPLY.get())
         );
 
         private static void register() {
             Constants.LOGGER.info("Registered mob effects.");
         }
+    }
+
+    public static class SoundEvents {
+        private static final ResourceLocation FROSTBITE_LOCATION = ColdModCommon.id("event.mob_effect.frostbite");
+        public static final Supplier<SoundEvent> FROSTBITE_APPLY = Services.PLATFORM.register(
+                BuiltInRegistries.SOUND_EVENT,
+                FROSTBITE_LOCATION,
+                () -> SoundEvent.createVariableRangeEvent(FROSTBITE_LOCATION)
+        );
     }
 
     public static void register() {
