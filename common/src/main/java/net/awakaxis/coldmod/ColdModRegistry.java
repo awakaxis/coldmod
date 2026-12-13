@@ -1,6 +1,7 @@
 package net.awakaxis.coldmod;
 
-import net.awakaxis.coldmod.effect.ColdModMobEffect;
+import net.awakaxis.coldmod.effect.ColdMobEffect;
+import net.awakaxis.coldmod.effect.FrostbiteMobEffect;
 import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,17 +14,17 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public class ColdModRegistry {
     public static class MobEffects {
 
-        public static final Holder<MobEffect> FRIGID = Services.PLATFORM.registerForHolder(
+        public static final Holder<MobEffect> COLD = Services.PLATFORM.registerForHolder(
                 BuiltInRegistries.MOB_EFFECT,
-                ColdModCommon.id("frigid"),
-                () -> new ColdModMobEffect(MobEffectCategory.HARMFUL, 0x5661ed)
+                ColdModCommon.id("cold"),
+                () -> new ColdMobEffect(MobEffectCategory.HARMFUL, 0x5661ed)
         );
 
         public static final ResourceLocation FROSTBITE_ATTRIBUTE_ID = ColdModCommon.id("effect.frostbite");
         public static final Holder<MobEffect> FROSTBITE = Services.PLATFORM.registerForHolder(
                 BuiltInRegistries.MOB_EFFECT,
                 ColdModCommon.id("frostbite"),
-                () -> new ColdModMobEffect(MobEffectCategory.HARMFUL, 0x005998)
+                () -> new FrostbiteMobEffect(MobEffectCategory.HARMFUL, 0x005998)
                         .addAttributeModifier(Attributes.MAX_HEALTH, FROSTBITE_ATTRIBUTE_ID, -1f, AttributeModifier.Operation.ADD_VALUE)
         );
 
