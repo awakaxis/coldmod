@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.awakaxis.coldmod.ColdModCommon;
 import net.awakaxis.coldmod.ColdModRegistry;
-import net.awakaxis.coldmod.LocalPlayerExt;
+import net.awakaxis.coldmod.PlayerExt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,13 +29,15 @@ public abstract class GuiMixin {
 
     @ModifyExpressionValue(method = "renderCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getTicksFrozen()I"))
     private int coldmod$modifyTicksFrozen(int original) {
-        return Math.max(original, ((LocalPlayerExt)minecraft.player).coldmod$getTicksFreezingCold());
+        assert minecraft.player != null;
+        return Math.max(original, PlayerExt.of(minecraft.player).coldmod$getFreezingColdTicks());
     }
 
     @ModifyExpressionValue(method = "renderCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getPercentFrozen()F"))
     private float coldmod$modifyPercentFrozen(float original) {
-        LocalPlayerExt localPlayerExt = ((LocalPlayerExt) minecraft.player);
-        return Math.max(original, (float) localPlayerExt.coldmod$getTicksFreezingCold() / localPlayerExt.coldmod$getMaxTicksFreezingCold());
+        PlayerExt playerExt = PlayerExt.of(minecraft.player);
+        assert playerExt != null;
+        return Math.max(original, (float) playerExt.coldmod$getFreezingColdTicks() / playerExt.coldmod$getMaxFreezingColdTicks());
     }
 
     @ModifyExpressionValue(method = {"renderPlayerHealth", "renderHealthLevel"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))

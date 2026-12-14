@@ -7,7 +7,7 @@
   "client": [
     "EffectRenderingInventoryScreenMixin",
     "GuiMixin",
-    "LocalPlayerMixin"
+    "LivingEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
