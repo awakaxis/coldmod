@@ -33,7 +33,7 @@ public class ColdModRegistry {
         );
 
         private static void register() {
-            Constants.LOGGER.info("Registered mob effects.");
+            Constants.LOGGER.info("Registered MobEffects.");
         }
     }
 
@@ -44,10 +44,15 @@ public class ColdModRegistry {
                 FROSTBITE_LOCATION,
                 () -> SoundEvent.createVariableRangeEvent(FROSTBITE_LOCATION)
         );
+
+        private static void register() {
+            Constants.LOGGER.info("Registered SoundEvents.");
+        }
     }
 
     public static void register() {
         MobEffects.register();
+        SoundEvents.register();
         Constants.LOGGER.info("Finished registering.");
     }
 }
