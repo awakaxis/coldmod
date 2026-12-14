@@ -4,12 +4,10 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import net.awakaxis.coldmod.ColdModRegistry;
-import net.minecraft.server.level.ServerPlayer;
+import net.awakaxis.coldmod.Constants;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.Iterator;
@@ -17,15 +15,9 @@ import java.util.Iterator;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
 
-    @Unique
-    private static boolean coldmod$shouldPreventRemoval(LivingEntity livingEntity, MobEffectInstance effectInstance) {
-        boolean effectUnremovable = effectInstance.getEffect().value().equals(ColdModRegistry.MobEffects.COLD.value()) || effectInstance.getEffect().value().equals(ColdModRegistry.MobEffects.FROSTBITE.value());
-        return livingEntity instanceof ServerPlayer serverPlayer ? effectUnremovable && !serverPlayer.hasInfiniteMaterials() : effectUnremovable;
-    }
-
     @WrapWithCondition(method = "removeAllEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;onEffectRemoved(Lnet/minecraft/world/effect/MobEffectInstance;)V"))
-    private boolean coldmod$shouldOnEffectRemoved(LivingEntity instance, MobEffectInstance effectInstance, @Share("shouldRemove") LocalBooleanRef shouldRemove) {
-        boolean flag = coldmod$shouldPreventRemoval(instance, effectInstance);
+    private boolean coldmod$shouldOnEffectRemoved(LivingEntity livingEntity, MobEffectInstance effectInstance, @Share("shouldRemove") LocalBooleanRef shouldRemove) {
+        boolean flag = Constants.shouldPreventRemoval(effectInstance, livingEntity);
         shouldRemove.set(!flag);
         return !flag;
     }
