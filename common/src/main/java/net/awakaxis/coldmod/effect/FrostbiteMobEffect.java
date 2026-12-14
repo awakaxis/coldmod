@@ -5,6 +5,9 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
 public class FrostbiteMobEffect extends MobEffect {
+
+    public static final int MAX_AMPLIFIER = 11;
+
     public FrostbiteMobEffect(MobEffectCategory category, int color) {
         super(category, color);
     }
