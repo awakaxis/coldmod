@@ -18,7 +18,7 @@ public abstract class EffectRenderingInventoryScreenMixin {
 
     @Inject(method = "getEffectName", at = @At("HEAD"), cancellable = true)
     private void coldmod$getEffectName(MobEffectInstance effect, CallbackInfoReturnable<Component> cir) {
-        if (effect.getEffect() == ColdModRegistry.MobEffects.COLD) cir.setReturnValue(ColdMobEffect.getDisplayName(effect));
+        if (effect.getEffect().value().equals(ColdModRegistry.MobEffects.COLD.value())) cir.setReturnValue(ColdMobEffect.getDisplayName(effect));
     }
 
     @ModifyExpressionValue(method = "getEffectName", at = @At(value = "CONSTANT", args = "intValue=9"))
@@ -28,7 +28,7 @@ public abstract class EffectRenderingInventoryScreenMixin {
 
     @WrapOperation(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectUtil;formatDuration(Lnet/minecraft/world/effect/MobEffectInstance;FF)Lnet/minecraft/network/chat/Component;"))
     private Component coldmod$modifyDurationText(MobEffectInstance effect, float durationFactor, float ticksPerSecond, Operation<Component> original) {
-        if (effect.getEffect() == ColdModRegistry.MobEffects.COLD) return ColdMobEffect.getDisplaySubtext(effect);
+        if (effect.getEffect().value().equals(ColdModRegistry.MobEffects.COLD.value())) return ColdMobEffect.getDisplaySubtext(effect);
         return original.call(effect, durationFactor, ticksPerSecond);
     }
 }
