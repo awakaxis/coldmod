@@ -42,4 +42,13 @@ public class ColdMobEffect extends MobEffect {
         };
     }
 
+    public static Component getDisplaySubtext(MobEffectInstance effectInstance) {
+        return switch (effectInstance.getAmplifier()) {
+            case 0 -> Component.translatable(String.format("effect.%s.cold.%s.subtext", Constants.MOD_ID, "chilly"));
+            case 1 -> Component.translatable(String.format("effect.%s.cold.%s.subtext", Constants.MOD_ID, "frigid"));
+            case 2 -> Component.translatable(String.format("effect.%s.cold.%s.subtext", Constants.MOD_ID, "frozen"));
+            default -> Component.translatable(String.format("effect.%s.cold.%s.subtext", Constants.MOD_ID, "howdidwegethere"));
+        };
+    }
+
 }

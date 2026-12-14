@@ -1,6 +1,8 @@
 package net.awakaxis.coldmod.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.effect.ColdMobEffect;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
@@ -22,5 +24,11 @@ public abstract class EffectRenderingInventoryScreenMixin {
     @ModifyExpressionValue(method = "getEffectName", at = @At(value = "CONSTANT", args = "intValue=9"))
     private int coldmod$modifyAmplifierCutoff(int original) {
         return (original == 9) ? 255 : original;
+    }
+
+    @WrapOperation(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectUtil;formatDuration(Lnet/minecraft/world/effect/MobEffectInstance;FF)Lnet/minecraft/network/chat/Component;"))
+    private Component coldmod$modifyDurationText(MobEffectInstance effect, float durationFactor, float ticksPerSecond, Operation<Component> original) {
+        if (effect.getEffect() == ColdModRegistry.MobEffects.COLD) return ColdMobEffect.getDisplaySubtext(effect);
+        return original.call(effect, durationFactor, ticksPerSecond);
     }
 }

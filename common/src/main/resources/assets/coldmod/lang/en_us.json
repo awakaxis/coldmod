@@ -1,8 +1,12 @@
 {
   "effect.coldmod.cold.chilly": "Chilly",
   "effect.coldmod.cold.frigid": "Frigid",
-  "effect.coldmod.cold.frozen": "Freezing!",
+  "effect.coldmod.cold.frozen": "Freezing",
   "effect.coldmod.cold.howdidwegethere": "ULTRA COLD!!!",
+  "effect.coldmod.cold.chilly.subtext": "It's cold outside.",
+  "effect.coldmod.cold.frigid.subtext": "It's quite brisk.",
+  "effect.coldmod.cold.frozen.subtext": "Beware frostbite!",
+  "effect.coldmod.cold.howdidwegethere.subtext": "Wait, what?",
   "effect.coldmod.frostbite": "Frostbite",
   "subtitles.event.mob_effect.frostbite": "Frostbite worsens",
   "enchantment.level.11": "XI",
