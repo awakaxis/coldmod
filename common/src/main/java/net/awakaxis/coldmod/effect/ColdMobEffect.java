@@ -22,7 +22,7 @@ public class ColdMobEffect extends MobEffect {
         if (mobEffectInstance != null) frostbiteAmp = mobEffectInstance.getAmplifier();
 
         if (frostbiteAmp < FrostbiteMobEffect.MAX_AMPLIFIER) {
-            livingEntity.addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.FROSTBITE, -1, frostbiteAmp + 1, false, true));
+            livingEntity.addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.FROSTBITE, -1, frostbiteAmp + 1, false, false, true));
         }
 
         return true;
