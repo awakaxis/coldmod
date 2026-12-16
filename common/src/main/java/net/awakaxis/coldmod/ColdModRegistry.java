@@ -1,6 +1,6 @@
 package net.awakaxis.coldmod;
 
-import net.awakaxis.coldmod.effect.ColdMobEffect;
+import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.awakaxis.coldmod.effect.FrostbiteMobEffect;
 import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.core.Holder;
@@ -17,10 +17,10 @@ import java.util.function.Supplier;
 public class ColdModRegistry {
     public static class MobEffects {
 
-        public static final Holder<MobEffect> COLD = Services.PLATFORM.registerForHolder(
+        public static final Holder<MobEffect> TEMPERATURE = Services.PLATFORM.registerForHolder(
                 BuiltInRegistries.MOB_EFFECT,
-                ColdModCommon.id("cold"),
-                () -> new ColdMobEffect(MobEffectCategory.HARMFUL, 0x5661ed)
+                ColdModCommon.id("temperature"),
+                () -> new TemperatureMobEffect(MobEffectCategory.NEUTRAL, 0x5661ed)
         );
 
         public static final ResourceLocation FROSTBITE_ATTRIBUTE_ID = ColdModCommon.id("effect.frostbite");

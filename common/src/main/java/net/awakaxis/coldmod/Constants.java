@@ -13,7 +13,7 @@ public class Constants {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
 	public static boolean shouldPreventRemoval(MobEffectInstance effectInstance, LivingEntity livingEntity) {
-		boolean effectUnremovable = effectInstance.getEffect().value().equals(ColdModRegistry.MobEffects.COLD.value()) || effectInstance.getEffect().value().equals(ColdModRegistry.MobEffects.FROSTBITE.value());
+		boolean effectUnremovable = effectInstance.getEffect().value().equals(ColdModRegistry.MobEffects.TEMPERATURE.value()) || effectInstance.getEffect().value().equals(ColdModRegistry.MobEffects.FROSTBITE.value());
 		return livingEntity instanceof ServerPlayer serverPlayer ? effectUnremovable && !serverPlayer.hasInfiniteMaterials() : effectUnremovable;
 	}
 }
