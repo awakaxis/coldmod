@@ -23,7 +23,7 @@ public abstract class EffectRenderingInventoryScreenMixin {
 
     @ModifyExpressionValue(method = "getEffectName", at = @At(value = "CONSTANT", args = "intValue=9"))
     private int coldmod$modifyAmplifierCutoff(int original) {
-        return (original == 9) ? 255 : original;
+        return (original == 9) ? 11 : original;
     }
 
     @WrapOperation(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectUtil;formatDuration(Lnet/minecraft/world/effect/MobEffectInstance;FF)Lnet/minecraft/network/chat/Component;"))
