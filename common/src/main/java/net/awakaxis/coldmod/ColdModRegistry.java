@@ -31,7 +31,6 @@ public class ColdModRegistry {
                 ColdModCommon.id("frostbite"),
                 () -> new FrostbiteMobEffect(MobEffectCategory.HARMFUL, 0x005998)
                         .addAttributeModifier(Attributes.MAX_HEALTH, FROSTBITE_ATTRIBUTE_ID, -1f, AttributeModifier.Operation.ADD_VALUE)
-                        .withSoundOnAdded(SoundEvents.FROSTBITE_APPLY.get())
         );
 
         private static void register() {

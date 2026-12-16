@@ -1,8 +1,10 @@
 package net.awakaxis.coldmod.effect;
 
+import com.mojang.serialization.Codec;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.Constants;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -16,13 +18,10 @@ public class TemperatureMobEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         if (livingEntity.level().isClientSide) return true;
-        int frostbiteAmp = -1;
-        MobEffectInstance mobEffectInstance = livingEntity.getEffect(ColdModRegistry.MobEffects.FROSTBITE);
-
-        if (mobEffectInstance != null) frostbiteAmp = mobEffectInstance.getAmplifier();
-
-        if (frostbiteAmp < FrostbiteMobEffect.MAX_AMPLIFIER) {
-            livingEntity.addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.FROSTBITE, -1, frostbiteAmp + 1, false, false, true));
+        if (TemperatureLevel.FREEZING.isOrColder(amplifier)) {
+            incrementFrostbite(livingEntity, 1);
+        } else if (TemperatureLevel.TOASTY.isOrWarmer(amplifier)) {
+            decrementFrostbite(livingEntity, 1);
         }
 
         return true;
@@ -30,7 +29,34 @@ public class TemperatureMobEffect extends MobEffect {
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        return TemperatureLevel.FREEZING.isOrColder(amplifier) && duration % 70 == 0;
+        return TemperatureLevel.FREEZING.isOrColder(amplifier) ? duration % 70 == 0 : duration % 35 == 0;
+    }
+
+    private void decrementFrostbite(LivingEntity livingEntity, int i) {
+        incrementFrostbite(livingEntity, -i);
+    }
+
+    private void incrementFrostbite(LivingEntity livingEntity, int i) {
+        int frostbiteAmp = -1;
+        MobEffectInstance mobEffectInstance = livingEntity.getEffect(ColdModRegistry.MobEffects.FROSTBITE);
+
+        if (mobEffectInstance != null) frostbiteAmp = mobEffectInstance.getAmplifier();
+
+        frostbiteAmp += i;
+
+        if (frostbiteAmp >= -1 && frostbiteAmp <= FrostbiteMobEffect.MAX_AMPLIFIER) {
+            if (frostbiteAmp == -1) {
+                livingEntity.removeEffect(ColdModRegistry.MobEffects.FROSTBITE);
+            } else {
+                livingEntity.forceAddEffect(new MobEffectInstance(ColdModRegistry.MobEffects.FROSTBITE, -1, frostbiteAmp, false, false, true), null);
+            }
+
+            if (i > 0)
+                livingEntity.level().playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), ColdModRegistry.SoundEvents.FROSTBITE_APPLY.get(), livingEntity.getSoundSource(), 1.0F, 1.0F);
+            else // TODO
+                livingEntity.level().playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), ColdModRegistry.SoundEvents.FROSTBITE_APPLY.get(), livingEntity.getSoundSource(), 1.0F, 1.0F);
+        }
+
     }
 
     public static TemperatureLevel getTemperatureLevel(MobEffectInstance effectInstance) {
@@ -65,6 +91,10 @@ public class TemperatureMobEffect extends MobEffect {
         }
 
         public boolean isOrColder(int amplifier) {
+            return this.ordinal() >= amplifier;
+        }
+
+        public boolean isOrWarmer(int amplifier) {
             return this.ordinal() >= amplifier;
         }
 
