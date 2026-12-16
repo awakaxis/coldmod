@@ -45,12 +45,14 @@ public class TemperatureMobEffect extends MobEffect {
      * Ordinals map to effect amplifier.
      * Always colder as ordinal increases!
      */
-    public enum TemperatureLevel {
+    public enum TemperatureLevel implements StringRepresentable {
         TOASTY("toasty"),
         WARM("warm"),
         CHILLY("chilly"),
         FRIGID("frigid"),
         FREEZING("freezing");
+
+        public static final Codec<TemperatureLevel> CODEC = StringRepresentable.fromEnum(TemperatureMobEffect.TemperatureLevel::values);
 
         private final String displayName;
 
@@ -72,6 +74,11 @@ public class TemperatureMobEffect extends MobEffect {
 
         public Component getSubtext() {
             return Component.translatable(String.format("effect.%s.cold.%s.subtext", Constants.MOD_ID, this.displayName));
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.displayName;
         }
     }
 

@@ -1,8 +1,10 @@
 package net.awakaxis.coldmod;
 
+import net.awakaxis.coldmod.commands.ColdModCommand;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.awakaxis.coldmod.effect.FrostbiteMobEffect;
 import net.awakaxis.coldmod.platform.Services;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -53,6 +55,9 @@ public class ColdModRegistry {
     public static void register() {
         MobEffects.register();
         SoundEvents.register();
+
+        Services.PLATFORM.registerArgumentType(ColdModCommon.id("temperature_level"), ColdModCommand.TemperatureLevelArgument.class, SingletonArgumentInfo.contextFree(ColdModCommand.TemperatureLevelArgument::temperatureLevel));
+
         Constants.LOGGER.info("Finished registering.");
     }
 }

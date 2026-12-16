@@ -1,8 +1,13 @@
 package net.awakaxis.coldmod.platform;
 
+import com.mojang.brigadier.arguments.ArgumentType;
+import net.awakaxis.coldmod.Constants;
 import net.awakaxis.coldmod.platform.services.IPlatformHelper;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
@@ -48,5 +53,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public <T> Holder<T> registerForHolder(Registry<T> registry, ResourceLocation resourceLocation, Supplier<T> supplier) {
         DeferredRegister<T> deferredRegister = (DeferredRegister<T>) registers.computeIfAbsent(registry, registry1 -> DeferredRegister.create(registry1, resourceLocation.getNamespace()));
         return deferredRegister.register(resourceLocation.getPath(), supplier);
+    }
+
+    public static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPE_REGISTRY = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, Constants.MOD_ID);
+    @Override
+    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void registerArgumentType(ResourceLocation resourceLocation, Class<A> clazz, ArgumentTypeInfo<A, T> argumentTypeInfo) {
+        COMMAND_ARGUMENT_TYPE_REGISTRY.register(resourceLocation.getPath(), () -> ArgumentTypeInfos.registerByClass(clazz, argumentTypeInfo));
     }
 }
