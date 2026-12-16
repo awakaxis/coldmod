@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.awakaxis.coldmod.ColdModRegistry;
-import net.awakaxis.coldmod.effect.ColdMobEffect;
+import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,7 +18,7 @@ public abstract class EffectRenderingInventoryScreenMixin {
 
     @Inject(method = "getEffectName", at = @At("HEAD"), cancellable = true)
     private void coldmod$getEffectName(MobEffectInstance effect, CallbackInfoReturnable<Component> cir) {
-        if (effect.getEffect().value().equals(ColdModRegistry.MobEffects.COLD.value())) cir.setReturnValue(ColdMobEffect.getDisplayName(effect));
+        if (effect.getEffect().value().equals(ColdModRegistry.MobEffects.TEMPERATURE.value())) cir.setReturnValue(TemperatureMobEffect.getTemperatureLevel(effect).getDisplayName());
     }
 
     @ModifyExpressionValue(method = "getEffectName", at = @At(value = "CONSTANT", args = "intValue=9"))
@@ -28,7 +28,7 @@ public abstract class EffectRenderingInventoryScreenMixin {
 
     @WrapOperation(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectUtil;formatDuration(Lnet/minecraft/world/effect/MobEffectInstance;FF)Lnet/minecraft/network/chat/Component;"))
     private Component coldmod$modifyDurationText(MobEffectInstance effect, float durationFactor, float ticksPerSecond, Operation<Component> original) {
-        if (effect.getEffect().value().equals(ColdModRegistry.MobEffects.COLD.value())) return ColdMobEffect.getDisplaySubtext(effect);
+        if (effect.getEffect().value().equals(ColdModRegistry.MobEffects.TEMPERATURE.value())) return TemperatureMobEffect.getTemperatureLevel(effect).getSubtext();
         return original.call(effect, durationFactor, ticksPerSecond);
     }
 }

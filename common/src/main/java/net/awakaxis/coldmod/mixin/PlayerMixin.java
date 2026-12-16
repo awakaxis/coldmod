@@ -2,6 +2,7 @@ package net.awakaxis.coldmod.mixin;
 
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.PlayerExt;
+import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -54,14 +55,14 @@ public abstract class PlayerMixin implements PlayerExt {
     private void coldmod$tick(CallbackInfo ci) {
         Player self = (Player) (Object) this;
         if (self.level().isClientSide) return;
-        MobEffectInstance mobEffectInstance = self.getEffect(ColdModRegistry.MobEffects.COLD);
+        MobEffectInstance mobEffectInstance = self.getEffect(ColdModRegistry.MobEffects.TEMPERATURE);
 
         int freezingColdTicks = coldmod$getFreezingColdTicks();
         int amplifier = mobEffectInstance != null ? mobEffectInstance.getAmplifier() : -1;
 
-        coldmod$setSlightlyShivering(amplifier == 1);
+        coldmod$setSlightlyShivering(TemperatureMobEffect.TemperatureLevel.FRIGID.is(amplifier));
 
-        if (amplifier >= 2) {
+        if (TemperatureMobEffect.TemperatureLevel.FREEZING.isOrColder(amplifier)) {
             if (freezingColdTicks < coldmod$getMaxFreezingColdTicks()) {
                 coldmod$setFreezingColdTicks(freezingColdTicks + 1);
             }
