@@ -91,7 +91,7 @@ public class TemperatureMobEffect extends MobEffect {
         }
 
         public boolean isOrColder(int amplifier) {
-            return this.ordinal() >= amplifier;
+            return this.ordinal() <= amplifier;
         }
 
         public boolean isOrWarmer(int amplifier) {
