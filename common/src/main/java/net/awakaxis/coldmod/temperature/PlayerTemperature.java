@@ -1,6 +1,5 @@
 package net.awakaxis.coldmod.temperature;
 
-import net.awakaxis.coldmod.Constants;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -14,29 +13,38 @@ public class PlayerTemperature {
 
     private final ServerPlayer serverPlayer;
 
+    private boolean active = true;
     private int temperature;
-    private int heatBonus = 0;
+    private int heatLowThreshold = 0;
     private TemperatureMobEffect.TemperatureLevel previousLevel = null;
 
     public PlayerTemperature(ServerPlayer serverPlayer) {
         this.serverPlayer = serverPlayer;
-        this.temperature = TemperatureMobEffect.TemperatureLevel.NEUTRAL.getMinTemperature() + TemperatureMobEffect.TemperatureLevel.NEUTRAL.getTemperatureRange() / 2 - 1;
+        this.temperature = TemperatureMobEffect.TemperatureLevel.NEUTRAL.getMinTemperature() + TemperatureMobEffect.TemperatureLevel.NEUTRAL.getTemperatureRange() - 1;
     }
 
     public void tick() {
+        if (!active) return;
         updateHeatBonus();
 
         applyLowerThreshold();
         applyEntropy();
         applyEnvironmentHeatLoss();
 
-        Constants.LOGGER.info("temperature @ end of tick: {}", temperature);
-
         updatePlayerTemperatureEffects();
     }
 
-    public int getHeatBonus() {
-        return this.heatBonus;
+    public void setActive(boolean flag) {
+        this.active = flag;
+    }
+
+    public int getHeatLowThreshold() {
+        return this.heatLowThreshold;
+    }
+
+    public void setTemperature(int temperature) {
+        this.temperature = temperature;
+        updatePlayerTemperatureEffects();
     }
 
     public int getTemperature() {
@@ -49,15 +57,15 @@ public class PlayerTemperature {
 
         for (ItemStack itemStack : this.serverPlayer.getArmorSlots()) modifier += getTemperatureModifierForStack(itemStack);
 
-        this.heatBonus = (int) Math.ceil(modifier * (serverLevel.isThundering() ? 0.5 : serverLevel.isRaining() ? 0.75 : 1)); //TODO: 0.25 if player has been in water recently
+        this.heatLowThreshold = (int) Math.ceil(modifier * (serverLevel.isThundering() ? 0.5 : serverLevel.isRaining() ? 0.75 : 1)); //TODO: 0.25 if player has been in water recently
     }
 
     /**
-     * Raises temperature if it is below <code>heatBonus</code>.
+     * Raises temperature if it is below <code>heatLowThreshold</code>.
      */
     private void applyLowerThreshold() {
-        if (temperature < heatBonus) {
-            temperature += 10;
+        if (temperature < heatLowThreshold) {
+            temperature += 4;
         }
     }
 
@@ -79,9 +87,9 @@ public class PlayerTemperature {
     private void applyEnvironmentHeatLoss() {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         BlockPos playerPos = this.serverPlayer.blockPosition();
-        int val = serverLevel.isThundering() ? 10 : serverLevel.isRaining() ? 5 : 3;
+        int val = serverLevel.isThundering() ? 10 : serverLevel.isRaining() ? 5 : 2;
         // TODO: if the player is in an enclosed room with a glass roof they'll lose temperature quicker than they should
-        if (temperature - val >= heatBonus && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
+        if (temperature - val >= heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
             temperature -= val;
         }
     }
@@ -89,7 +97,6 @@ public class PlayerTemperature {
     private void updatePlayerTemperatureEffects() {
         for (TemperatureMobEffect.TemperatureLevel level : TemperatureMobEffect.TemperatureLevel.values()) {
             if (this.temperature >= level.getMinTemperature()) {
-                Constants.LOGGER.info("resolved temperature: {}", level.name());
                 if (level != this.previousLevel) {
                     this.serverPlayer.forceAddEffect(TemperatureMobEffect.createInstance(level), null);
                     this.previousLevel = level;
@@ -104,9 +111,9 @@ public class PlayerTemperature {
         else {
             boolean flag = armorItem.getMaterial() == ArmorMaterials.LEATHER;
             return switch (armorItem.getType()) {
-                case HELMET, BOOTS -> flag ? 40 : 30;
-                case CHESTPLATE -> flag ? 120 : 90;
-                case LEGGINGS -> flag ? 100 : 75;
+                case HELMET, BOOTS -> flag ? 400 : 300;
+                case CHESTPLATE -> flag ? 1200 : 900;
+                case LEGGINGS -> flag ? 1000 : 750;
                 default -> 0;
             };
         }

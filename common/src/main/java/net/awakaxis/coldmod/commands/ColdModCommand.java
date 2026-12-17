@@ -50,7 +50,7 @@ public class ColdModCommand {
                         .then(Commands.literal("heatBonus")
                                 .executes(context -> {
                                     PlayerTemperature temperature = ServerPlayerExt.of(context.getSource().getPlayerOrException()).coldmod$getTemperature();
-                                    context.getSource().sendSuccess(() -> Component.translatable("commands.coldmod.temperature.info.heat_bonus.result", temperature.getHeatBonus()), true);
+                                    context.getSource().sendSuccess(() -> Component.translatable("commands.coldmod.temperature.info.heat_bonus.result", temperature.getHeatLowThreshold()), true);
                                     return 0;
                                 })
                         )

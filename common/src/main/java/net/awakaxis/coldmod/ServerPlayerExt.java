@@ -1,10 +1,10 @@
 package net.awakaxis.coldmod;
 
 import net.awakaxis.coldmod.temperature.PlayerTemperature;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 
 public interface ServerPlayerExt {
-    static ServerPlayerExt of(Player player) {
+    static ServerPlayerExt of(ServerPlayer player) {
         return (ServerPlayerExt) player;
     }
 

@@ -31,7 +31,7 @@ public abstract class ServerPlayerMixin implements ServerPlayerExt {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void coldmod$tick(CallbackInfo ci) {
-        if (((ServerPlayer) (Object) this).tickCount % 5 == 0) coldmod$playerTemperature.tick();
+        coldmod$playerTemperature.tick();
     }
 
 

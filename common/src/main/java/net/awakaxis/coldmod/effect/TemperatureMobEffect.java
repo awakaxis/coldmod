@@ -76,12 +76,12 @@ public class TemperatureMobEffect extends MobEffect {
      * Always colder as ordinal increases!
      */
     public enum TemperatureLevel implements StringRepresentable {
-        TOASTY("toasty", 500),
-        WARM("warm", 1_000),
-        NEUTRAL("neutral", 500),
-        CHILLY("chilly", 1_500),
-        FRIGID("frigid", 1_000),
-        FREEZING("freezing", 200);
+        TOASTY("toasty", 1_500),
+        WARM("warm", 2_000),
+        NEUTRAL("neutral", 5_900),
+        CHILLY("chilly", 5_700),
+        FRIGID("frigid", 4_700),
+        FREEZING("freezing", 2_500);
 
         public static final Codec<TemperatureLevel> CODEC = StringRepresentable.fromEnum(TemperatureMobEffect.TemperatureLevel::values);
 
