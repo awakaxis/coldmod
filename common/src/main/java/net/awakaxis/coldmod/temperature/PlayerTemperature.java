@@ -4,10 +4,14 @@ import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 public class PlayerTemperature {
 
@@ -16,6 +20,7 @@ public class PlayerTemperature {
     private boolean active = true;
     private int temperature;
     private int heatLowThreshold = 0;
+    private int superColdTicks = 0;
     private TemperatureMobEffect.TemperatureLevel previousLevel = null;
 
     public PlayerTemperature(ServerPlayer serverPlayer) {
@@ -25,7 +30,8 @@ public class PlayerTemperature {
 
     public void tick() {
         if (!active) return;
-        updateHeatBonus();
+        updateSuperColdTicks();
+        updateHeatLowThreshold();
 
         applyLowerThreshold();
         applyEntropy();
@@ -51,13 +57,32 @@ public class PlayerTemperature {
         return this.temperature;
     }
 
-    private void updateHeatBonus() {
+    /**
+     * Set <cold>superColdTicks</cold> based on the player's current environment.
+     */
+    private void updateSuperColdTicks() {
+        ServerLevel serverLevel = this.serverPlayer.serverLevel();
+        BlockState blockState = serverLevel.getBlockState(serverPlayer.blockPosition());
+        FluidState fluidState = blockState.getFluidState();
+        if (fluidState.is(FluidTags.WATER) || blockState.is(Blocks.WATER_CAULDRON)) {
+            this.superColdTicks = 30;
+        } else if (superColdTicks == 0 && blockState.is(Blocks.POWDER_SNOW)) {
+            this.superColdTicks = 1;
+        } else if (this.superColdTicks > 0) {
+            this.superColdTicks--;
+        }
+    }
+
+    /**
+     * Update the low threshold for temperature based on the player's equipment and status effects.
+     */
+    private void updateHeatLowThreshold() {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         int modifier = 0;
 
         for (ItemStack itemStack : this.serverPlayer.getArmorSlots()) modifier += getTemperatureModifierForStack(itemStack);
 
-        this.heatLowThreshold = (int) Math.ceil(modifier * (serverLevel.isThundering() ? 0.5 : serverLevel.isRaining() ? 0.75 : 1)); //TODO: 0.25 if player has been in water recently
+        this.heatLowThreshold = (int) Math.ceil(modifier * (superColdTicks > 0 ? 0.33 : serverLevel.isThundering() ? 0.5 : serverLevel.isRaining() ? 0.75 : 1));
     }
 
     /**
@@ -87,10 +112,10 @@ public class PlayerTemperature {
     private void applyEnvironmentHeatLoss() {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         BlockPos playerPos = this.serverPlayer.blockPosition();
-        int val = serverLevel.isThundering() ? 10 : serverLevel.isRaining() ? 5 : 2;
+        int val = superColdTicks > 0 ? 80 : serverLevel.isThundering() ? 10 : serverLevel.isRaining() ? 5 : 2;
         // TODO: if the player is in an enclosed room with a glass roof they'll lose temperature quicker than they should
-        if (temperature - val >= heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
-            temperature -= val;
+        if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
+            temperature = Math.max(heatLowThreshold, temperature - val);
         }
     }
 
