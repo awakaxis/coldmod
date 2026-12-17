@@ -14,6 +14,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -70,7 +71,10 @@ public class ColdModCommand {
 
     private static int applyTemperature(CommandSourceStack sourceStack, TemperatureMobEffect.TemperatureLevel level, Collection<? extends Entity> targets) {
         for (Entity entity : targets) {
-            if (entity instanceof LivingEntity livingEntity) {
+            if (entity instanceof ServerPlayer serverPlayer) {
+                ServerPlayerExt.of(serverPlayer).coldmod$getTemperature().setTemperature(level.getMinTemperature() + level.getTemperatureRange() / 2 - 1);
+            }
+            else if (entity instanceof LivingEntity livingEntity) {
                 livingEntity.forceAddEffect(TemperatureMobEffect.createInstance(level), null);
             }
         }
@@ -81,7 +85,12 @@ public class ColdModCommand {
 
     private static int clearTemperature(CommandSourceStack sourceStack, Collection<? extends Entity> targets) {
         for (Entity entity : targets) {
-            if (entity instanceof LivingEntity livingEntity) {
+            if (entity instanceof  ServerPlayer serverPlayer) {
+                TemperatureMobEffect.TemperatureLevel level = TemperatureMobEffect.TemperatureLevel.NEUTRAL;
+                ServerPlayerExt.of(serverPlayer).coldmod$getTemperature().setTemperature(level.getMinTemperature() + level.getTemperatureRange() / 2 - 1);
+                serverPlayer.removeEffect(ColdModRegistry.MobEffects.FROSTBITE);
+            }
+            else if (entity instanceof LivingEntity livingEntity) {
                 livingEntity.removeEffect(ColdModRegistry.MobEffects.TEMPERATURE);
                 livingEntity.removeEffect(ColdModRegistry.MobEffects.FROSTBITE);
             }
