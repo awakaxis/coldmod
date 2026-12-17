@@ -72,18 +72,22 @@ public class TemperatureMobEffect extends MobEffect {
      * Always colder as ordinal increases!
      */
     public enum TemperatureLevel implements StringRepresentable {
-        TOASTY("toasty"),
-        WARM("warm"),
-        CHILLY("chilly"),
-        FRIGID("frigid"),
-        FREEZING("freezing");
+        TOASTY("toasty", 500),
+        WARM("warm", 1_000),
+        NEUTRAL("neutral", 500),
+        CHILLY("chilly", 1_500),
+        FRIGID("frigid", 1_000),
+        FREEZING("freezing", 200);
 
         public static final Codec<TemperatureLevel> CODEC = StringRepresentable.fromEnum(TemperatureMobEffect.TemperatureLevel::values);
 
         private final String displayName;
+        private final int temperatureRange;
+        private int minTemperature = -1;
 
-        TemperatureLevel(String name) {
+        TemperatureLevel(String name, int temperatureRange) {
             this.displayName = name;
+            this.temperatureRange = temperatureRange;
         }
 
         public boolean is(int amplifier) {
@@ -96,6 +100,26 @@ public class TemperatureMobEffect extends MobEffect {
 
         public boolean isOrWarmer(int amplifier) {
             return this.ordinal() >= amplifier;
+        }
+
+        public int getTemperatureRange() {
+            return this.temperatureRange;
+        }
+
+        public int getMinTemperature() {
+            if (this.minTemperature != -1) return this.minTemperature;
+
+            for (int i = TemperatureLevel.values().length - 1; i >= 0; i--) {
+                if (i == this.ordinal()) {
+                    return this.minTemperature += 2;
+                }
+                this.minTemperature += TemperatureLevel.values()[i].temperatureRange;
+            }
+            throw new IllegalArgumentException("TemperatureLevel ordinal is out of range");
+        }
+
+        public int getMaxTemperature() {
+            return this.getMinTemperature() + temperatureRange - 1;
         }
 
         public Component getDisplayName() {
