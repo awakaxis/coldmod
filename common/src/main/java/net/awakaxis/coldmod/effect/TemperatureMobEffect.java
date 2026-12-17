@@ -59,6 +59,10 @@ public class TemperatureMobEffect extends MobEffect {
 
     }
 
+    public static MobEffectInstance createInstance(TemperatureLevel temperatureLevel) {
+        return new MobEffectInstance(ColdModRegistry.MobEffects.TEMPERATURE, -1, temperatureLevel.ordinal(), false, false, true);
+    }
+
     public static TemperatureLevel getTemperatureLevel(MobEffectInstance effectInstance) {
         return getTemperatureLevel(effectInstance.getAmplifier());
     }

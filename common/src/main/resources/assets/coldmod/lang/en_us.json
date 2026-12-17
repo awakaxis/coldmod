@@ -16,5 +16,8 @@
   "effect.coldmod.frostbite": "Frostbite",
   "subtitles.event.mob_effect.frostbite": "Frostbite worsens",
   "enchantment.level.11": "XI",
-  "enchantment.level.12": "XII"
+  "enchantment.level.12": "XII",
+  "commands.coldmod.temperature.query.result": "Your current temperature is %s.",
+  "commands.coldmod.temperature.info.heat_bonus.result": "Your current heat bonus is %s",
+  "commands.coldmod.temperature.info.temperature_level.result": "Temperature is %s between %s and %s."
 }

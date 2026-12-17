@@ -6,13 +6,14 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.Constants;
+import net.awakaxis.coldmod.ServerPlayerExt;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
+import net.awakaxis.coldmod.temperature.PlayerTemperature;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -23,6 +24,7 @@ public class ColdModCommand {
 
         final LiteralArgumentBuilder<CommandSourceStack> temperatureRoot = Commands.literal("temperature")
                 .then(Commands.literal("set")
+                        .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .then(Commands.argument("level", TemperatureLevelArgument.temperatureLevel())
                                         .executes(context -> applyTemperature(context.getSource(), TemperatureLevelArgument.getTemperatureLevel(context, "level"), EntityArgument.getEntities(context, "targets")))
@@ -30,20 +32,46 @@ public class ColdModCommand {
                         )
                 )
                 .then(Commands.literal("clear")
+                        .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                         .executes(context -> clearTemperature(context.getSource(), ImmutableList.of(context.getSource().getEntityOrException())))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .executes(context -> clearTemperature(context.getSource(), EntityArgument.getEntities(context, "targets")))
                         )
+                )
+                .then(Commands.literal("query")
+                        .executes(context -> {
+                            PlayerTemperature temperature = ServerPlayerExt.of(context.getSource().getPlayerOrException()).coldmod$getTemperature();
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.coldmod.temperature.query.result", temperature.getTemperature()), true);
+                            return 0;
+                        })
+                )
+                .then(Commands.literal("info")
+                        .then(Commands.literal("heatBonus")
+                                .executes(context -> {
+                                    PlayerTemperature temperature = ServerPlayerExt.of(context.getSource().getPlayerOrException()).coldmod$getTemperature();
+                                    context.getSource().sendSuccess(() -> Component.translatable("commands.coldmod.temperature.info.heat_bonus.result", temperature.getHeatBonus()), true);
+                                    return 0;
+                                })
+                        )
+                        .then(Commands.literal("temperatureLevel")
+                                .then(Commands.argument("level", TemperatureLevelArgument.temperatureLevel())
+                                        .executes(context -> {
+                                            TemperatureMobEffect.TemperatureLevel level = TemperatureLevelArgument.getTemperatureLevel(context, "level");
+                                            context.getSource().sendSuccess(() -> Component.translatable("commands.coldmod.temperature.info.temperature_level.result", level.name(), level.getMinTemperature(), level.getMaxTemperature()), true);
+                                            return 0;
+                                        })
+                                )
+                        )
                 );
 
-        dispatcher.register(Commands.literal(Constants.MOD_ID).requires(commandSourceStack -> commandSourceStack.hasPermission(2)).then(temperatureRoot));
-        dispatcher.register(temperatureRoot.requires(commandSourceStack -> commandSourceStack.hasPermission(2)));
+        dispatcher.register(Commands.literal(Constants.MOD_ID).then(temperatureRoot));
+        dispatcher.register(temperatureRoot);
     }
 
     private static int applyTemperature(CommandSourceStack sourceStack, TemperatureMobEffect.TemperatureLevel level, Collection<? extends Entity> targets) {
         for (Entity entity : targets) {
             if (entity instanceof LivingEntity livingEntity) {
-                livingEntity.forceAddEffect(new MobEffectInstance(ColdModRegistry.MobEffects.TEMPERATURE, -1, level.ordinal(), false, false, true), null);
+                livingEntity.forceAddEffect(TemperatureMobEffect.createInstance(level), null);
             }
         }
 
