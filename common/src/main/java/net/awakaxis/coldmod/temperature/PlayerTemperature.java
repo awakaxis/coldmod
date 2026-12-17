@@ -90,7 +90,7 @@ public class PlayerTemperature {
      */
     private void applyLowerThreshold() {
         if (temperature < heatLowThreshold) {
-            temperature += 4;
+            temperature = Math.min(heatLowThreshold, temperature + 4);
         }
     }
 
@@ -136,9 +136,9 @@ public class PlayerTemperature {
         else {
             boolean flag = armorItem.getMaterial() == ArmorMaterials.LEATHER;
             return switch (armorItem.getType()) {
-                case HELMET, BOOTS -> flag ? 400 : 300;
-                case CHESTPLATE -> flag ? 1200 : 900;
-                case LEGGINGS -> flag ? 1000 : 750;
+                case HELMET, BOOTS -> flag ? 400 : 325;
+                case CHESTPLATE -> flag ? 1200 : 1000;
+                case LEGGINGS -> flag ? 1334 : 851;
                 default -> 0;
             };
         }
