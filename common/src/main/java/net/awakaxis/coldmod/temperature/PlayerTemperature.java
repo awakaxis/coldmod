@@ -1,17 +1,19 @@
 package net.awakaxis.coldmod.temperature;
 
+import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 
 public class PlayerTemperature {
 
@@ -62,12 +64,13 @@ public class PlayerTemperature {
      */
     private void updateSuperColdTicks() {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
-        BlockState blockState = serverLevel.getBlockState(serverPlayer.blockPosition());
-        FluidState fluidState = blockState.getFluidState();
-        if (fluidState.is(FluidTags.WATER) || blockState.is(Blocks.WATER_CAULDRON)) {
-            this.superColdTicks = 30;
+        BlockPos playerPos = serverPlayer.blockPosition();
+        BlockState blockState = serverLevel.getBlockState(playerPos);
+        boolean flag = serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && (serverLevel.isRaining() || serverLevel.isThundering()); // todo: maybe tweak to just when thundering
+        if (flag && isWater(blockState)) {
+            this.superColdTicks = 40;
         } else if (superColdTicks == 0 && blockState.is(Blocks.POWDER_SNOW)) {
-            this.superColdTicks = 1;
+            this.superColdTicks = 10;
         } else if (this.superColdTicks > 0) {
             this.superColdTicks--;
         }
@@ -107,12 +110,16 @@ public class PlayerTemperature {
     }
 
     /**
-     * Lowers temperature down to <code>heatBonus</code>.
+     * Lowers temperature down to {@link net.awakaxis.coldmod.effect.TemperatureMobEffect.TemperatureLevel#FRIGID}, or <code>heatLowThreshold</code> unless its snowing.
      */
     private void applyEnvironmentHeatLoss() {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         BlockPos playerPos = this.serverPlayer.blockPosition();
-        int val = superColdTicks > 0 ? 80 : serverLevel.isThundering() ? 10 : serverLevel.isRaining() ? 5 : 2;
+        int val =
+                superColdTicks > 0 ? 80 :
+                serverLevel.isThundering() ? 10 :
+                serverLevel.isRaining() || isWater(serverLevel.getBlockState(playerPos)) ? 5 :
+                2;
         // TODO: if the player is in an enclosed room with a glass roof they'll lose temperature quicker than they should
         if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
             temperature = Math.max(heatLowThreshold, temperature - val);
@@ -145,5 +152,9 @@ public class PlayerTemperature {
                 default -> 0;
             } * (1 + mul * 0.65));
         }
+    }
+
+    private static boolean isWater(BlockState state) {
+        return state.getFluidState().is(FluidTags.WATER) || state.is(Blocks.WATER_CAULDRON);
     }
 }
