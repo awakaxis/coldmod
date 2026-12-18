@@ -14,10 +14,13 @@
   "effect.coldmod.cold.freezing.subtext": "Beware frostbite!",
   "effect.coldmod.cold.howdidwegethere.subtext": "Wait, what?",
   "effect.coldmod.frostbite": "Frostbite",
+  "item.coldmod.tooltip.warm": "Warm \uD83C\uDF75",
+  "item.coldmod.tooltip.toasty": "Toasty \uD83D\uDD25",
   "subtitles.event.mob_effect.frostbite": "Frostbite worsens",
   "enchantment.level.11": "XI",
   "enchantment.level.12": "XII",
   "commands.coldmod.temperature.query.result": "Your current temperature is %s.",
   "commands.coldmod.temperature.info.heat_bonus.result": "Your current heat bonus is %s",
-  "commands.coldmod.temperature.info.temperature_level.result": "Temperature is %s between %s and %s."
+  "commands.coldmod.temperature.info.temperature_level.result": "Temperature is %s between %s and %s.",
+  "enchantment.coldmod.warming": "Warming"
 }

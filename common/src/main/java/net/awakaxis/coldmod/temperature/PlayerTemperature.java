@@ -135,12 +135,15 @@ public class PlayerTemperature {
         if (!(itemStack.getItem() instanceof ArmorItem armorItem)) return 0;
         else {
             boolean flag = armorItem.getMaterial() == ArmorMaterials.LEATHER;
-            return switch (armorItem.getType()) {
+            ServerLevel serverLevel = this.serverPlayer.serverLevel();
+
+            float mul = EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ColdModRegistry.Enchantments.WARMING), itemStack);
+            return (int) (switch (armorItem.getType()) {
                 case HELMET, BOOTS -> flag ? 400 : 325;
                 case CHESTPLATE -> flag ? 1200 : 1000;
                 case LEGGINGS -> flag ? 1334 : 851;
                 default -> 0;
-            };
+            } * (1 + mul * 0.65));
         }
     }
 }

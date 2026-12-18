@@ -7,12 +7,15 @@ import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.function.Supplier;
 
@@ -48,6 +51,15 @@ public class ColdModRegistry {
 
         private static void register() {
             Constants.LOGGER.info("Registered SoundEvents.");
+        }
+    }
+
+    public static class Enchantments {
+
+        public static final ResourceKey<Enchantment> WARMING = key("warming");
+
+        private static ResourceKey<Enchantment> key(String name) {
+            return ResourceKey.create(Registries.ENCHANTMENT, ColdModCommon.id(name));
         }
     }
 
