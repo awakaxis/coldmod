@@ -66,6 +66,16 @@ public class ColdModRegistry {
     public static void register() {
         MobEffects.register();
         SoundEvents.register();
+        HeatProviders.registerForBlock(blockState -> blockState.getValue(AbstractFurnaceBlock.LIT) ? 4 : 0,
+                Blocks.FURNACE,
+                Blocks.BLAST_FURNACE,
+                Blocks.SMOKER
+        );
+
+        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? 4 : 0, Blocks.CAMPFIRE);
+        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? 5 : 0, Blocks.FIRE);
+        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? -3 : 0, Blocks.SOUL_CAMPFIRE);
+        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? -5 : 0, Blocks.SOUL_FIRE);
 
         Services.PLATFORM.registerArgumentType(ColdModCommon.id("temperature_level"), ColdModCommand.TemperatureLevelArgument.class, SingletonArgumentInfo.contextFree(ColdModCommand.TemperatureLevelArgument::temperatureLevel));
 
