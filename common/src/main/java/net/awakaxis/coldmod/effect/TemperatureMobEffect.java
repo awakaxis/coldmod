@@ -77,7 +77,7 @@ public class TemperatureMobEffect extends MobEffect {
      */
     public enum TemperatureLevel implements StringRepresentable {
         TOASTY("toasty", 1_500),
-        WARM("warm", 2_000),
+        WARM("warm", 3_000),
         NEUTRAL("neutral", 5_900),
         CHILLY("chilly", 5_700),
         FRIGID("frigid", 4_700),
