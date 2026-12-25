@@ -38,8 +38,9 @@ public abstract class PlayerMixin implements PlayerExt {
 
     @Inject(method = "eat", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancements/critereon/ConsumeItemTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;)V"))
     private void coldmod$onConsumeItemTrigger(Level level, ItemStack food, FoodProperties foodProperties, CallbackInfoReturnable<ItemStack> cir) {
+        Player self = ((Player) (Object) this);
         if (food.is(ColdModRegistry.Tags.WARM_FOODS)) {
-            ((Player) (Object) this).addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.WARM_MEAL, 8_400, 0, false, true));
+            self.addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.WARM_MEAL, ColdModConfig.CONFIG.WARM_MEAL_TICKS.get(), 0, false, true));
         }
     }
 
