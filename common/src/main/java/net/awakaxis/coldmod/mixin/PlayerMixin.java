@@ -10,12 +10,16 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin implements PlayerExt {
@@ -29,6 +33,13 @@ public abstract class PlayerMixin implements PlayerExt {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void coldmod$init(CallbackInfo ci) {
         ((FoodDataExt) foodData).coldmod$setPlayer(((Player)(Object)this));
+    }
+
+    @Inject(method = "eat", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancements/critereon/ConsumeItemTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;)V"))
+    private void coldmod$onConsumeItemTrigger(Level level, ItemStack food, FoodProperties foodProperties, CallbackInfoReturnable<ItemStack> cir) {
+        if (food.is(ColdModRegistry.Tags.WARM_FOODS)) {
+            ((Player) (Object) this).addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.WARM_MEAL, 8_400, 0, false, true));
+        }
     }
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
