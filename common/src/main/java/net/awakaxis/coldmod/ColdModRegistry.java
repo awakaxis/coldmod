@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -73,8 +74,6 @@ public class ColdModRegistry {
 
     public static class PoiTypes {
 
-        public static final TagKey<PoiType> HEAT_SOURCES = TagKey.create(Registries.POINT_OF_INTEREST_TYPE, ColdModCommon.id("heat_sources"));
-
         public static final ResourceKey<PoiType> HEAT_PROVIDERS = key("heat_providers");
 
         private static ResourceKey<PoiType> key(String name) {
@@ -87,6 +86,13 @@ public class ColdModRegistry {
 
             Constants.LOGGER.info("Registered PoiTypes.");
         }
+    }
+
+    public static class Tags {
+
+        public static final TagKey<PoiType> HEAT_SOURCES = TagKey.create(Registries.POINT_OF_INTEREST_TYPE, ColdModCommon.id("heat_sources"));
+
+        public static final TagKey<Item> WARM_ARMORS = TagKey.create(Registries.ITEM, ColdModCommon.id("warm_armors"));
     }
 
     public static void register() {

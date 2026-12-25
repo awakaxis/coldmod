@@ -148,7 +148,7 @@ public class PlayerTemperature {
         PoiManager poiManager = serverLevel.getPoiManager();
 
         float heatSum = 0;
-        List<PoiRecord> records = poiManager.getInRange(poiTypeHolder -> poiTypeHolder.is(ColdModRegistry.PoiTypes.HEAT_SOURCES), playerBlockPos, 16, PoiManager.Occupancy.ANY).sorted(Comparator.comparingDouble(o -> o.getPos().distSqr(playerBlockPos))).toList();
+        List<PoiRecord> records = poiManager.getInRange(poiTypeHolder -> poiTypeHolder.is(ColdModRegistry.Tags.HEAT_SOURCES), playerBlockPos, 16, PoiManager.Occupancy.ANY).sorted(Comparator.comparingDouble(o -> o.getPos().distSqr(playerBlockPos))).toList();
         int i = 0;
         for (PoiRecord record : records) {
             BlockPos recordPos = record.getPos();
@@ -198,7 +198,7 @@ public class PlayerTemperature {
     private int getTemperatureModifierForStack(ItemStack itemStack) {
         if (!(itemStack.getItem() instanceof ArmorItem armorItem)) return 0;
         else {
-            boolean flag = armorItem.getMaterial() == ArmorMaterials.LEATHER;
+            boolean flag = itemStack.is(ColdModRegistry.Tags.WARM_ARMORS);
             ServerLevel serverLevel = this.serverPlayer.serverLevel();
 
             float mul = EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ColdModRegistry.Enchantments.WARMING), itemStack);
