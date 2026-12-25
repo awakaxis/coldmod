@@ -66,16 +66,18 @@ public class ColdModRegistry {
     public static void register() {
         MobEffects.register();
         SoundEvents.register();
-        HeatProviders.registerForBlock(blockState -> blockState.getValue(AbstractFurnaceBlock.LIT) ? 4 : 0,
+
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(3, blockState -> blockState.getValue(AbstractFurnaceBlock.LIT) ? 4 : 0),
                 Blocks.FURNACE,
                 Blocks.BLAST_FURNACE,
                 Blocks.SMOKER
         );
 
-        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? 4 : 0, Blocks.CAMPFIRE);
-        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? 5 : 0, Blocks.FIRE);
-        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? -3 : 0, Blocks.SOUL_CAMPFIRE);
-        HeatProviders.registerForBlock(blockState -> blockState.getValue(CampfireBlock.LIT) ? -5 : 0, Blocks.SOUL_FIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(8, blockState -> blockState.getValue(CampfireBlock.LIT) ? 6 : 0), Blocks.CAMPFIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(3.5, blockState -> blockState.getValue(CampfireBlock.LIT) ? -6 : 0), Blocks.SOUL_CAMPFIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(8, blockState -> 6), Blocks.FIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(4.5, blockState -> -6), Blocks.SOUL_FIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(2.5, blockState -> 8), Blocks.LAVA_CAULDRON);
 
         Services.PLATFORM.registerArgumentType(ColdModCommon.id("temperature_level"), ColdModCommand.TemperatureLevelArgument.class, SingletonArgumentInfo.contextFree(ColdModCommand.TemperatureLevelArgument::temperatureLevel));
 
