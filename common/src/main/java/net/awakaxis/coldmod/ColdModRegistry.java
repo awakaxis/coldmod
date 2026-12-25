@@ -99,6 +99,7 @@ public class ColdModRegistry {
         public static final TagKey<PoiType> HEAT_SOURCES = TagKey.create(Registries.POINT_OF_INTEREST_TYPE, ColdModCommon.id("heat_sources"));
 
         public static final TagKey<Item> WARM_ARMORS = TagKey.create(Registries.ITEM, ColdModCommon.id("warm_armors"));
+        public static final TagKey<Item> WARM_FOODS = TagKey.create(Registries.ITEM, ColdModCommon.id("warm_foods"));
     }
 
     public static void register() {
