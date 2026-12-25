@@ -76,8 +76,8 @@ public class TemperatureMobEffect extends MobEffect {
      * Always colder as ordinal increases!
      */
     public enum TemperatureLevel implements StringRepresentable {
-        TOASTY("toasty", 1_500),
-        WARM("warm", 3_000),
+        TOASTY("toasty", 2_500),
+        WARM("warm", 4_000),
         NEUTRAL("neutral", 5_900),
         CHILLY("chilly", 5_700),
         FRIGID("frigid", 4_700),
