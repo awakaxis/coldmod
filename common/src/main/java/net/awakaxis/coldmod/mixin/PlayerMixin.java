@@ -1,6 +1,7 @@
 package net.awakaxis.coldmod.mixin;
 
 import net.awakaxis.coldmod.ColdModRegistry;
+import net.awakaxis.coldmod.FoodDataExt;
 import net.awakaxis.coldmod.PlayerExt;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -8,7 +9,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,8 +20,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Player.class)
 public abstract class PlayerMixin implements PlayerExt {
 
+    @Shadow
+    protected FoodData foodData;
+
     @Unique private static final EntityDataAccessor<Boolean> coldmod$DATA_SLIGHTLY_SHIVERING = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
     @Unique private static final EntityDataAccessor<Integer> coldmod$DATA_NORMALLY_SHIVERING = SynchedEntityData.defineId(Player.class, EntityDataSerializers.INT);
+
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void coldmod$init(CallbackInfo ci) {
+        ((FoodDataExt) foodData).coldmod$setPlayer(((Player)(Object)this));
+    }
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void coldmod$defineSynchedData(SynchedEntityData.Builder builder, CallbackInfo ci) {
