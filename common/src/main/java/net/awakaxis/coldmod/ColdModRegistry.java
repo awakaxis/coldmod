@@ -45,6 +45,12 @@ public class ColdModRegistry {
                         .addAttributeModifier(Attributes.MAX_HEALTH, FROSTBITE_ATTRIBUTE_ID, -1f, AttributeModifier.Operation.ADD_VALUE)
         );
 
+        public static final Holder<MobEffect> WARM_MEAL = Services.PLATFORM.registerForHolder(
+                BuiltInRegistries.MOB_EFFECT,
+                ColdModCommon.id("warm_meal"),
+                () -> new FrostbiteMobEffect(MobEffectCategory.BENEFICIAL, 0xb5803c)
+        );
+
         private static void register() {
             Constants.LOGGER.info("Registered MobEffects.");
         }

@@ -13,7 +13,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.LightLayer;
@@ -95,6 +94,8 @@ public class PlayerTemperature {
         int modifier = 0;
 
         for (ItemStack itemStack : this.serverPlayer.getArmorSlots()) modifier += getTemperatureModifierForStack(itemStack);
+
+        if (serverPlayer.hasEffect(ColdModRegistry.MobEffects.WARM_MEAL)) modifier *= 2;
 
         this.heatLowThreshold = (int) Math.ceil(modifier * (
                 superColdTicks > 0 ? ColdModConfig.CONFIG.SUPER_COLD_MULTIPLIER.get() :
@@ -198,16 +199,16 @@ public class PlayerTemperature {
     private int getTemperatureModifierForStack(ItemStack itemStack) {
         if (!(itemStack.getItem() instanceof ArmorItem armorItem)) return 0;
         else {
-            boolean flag = itemStack.is(ColdModRegistry.Tags.WARM_ARMORS);
             ServerLevel serverLevel = this.serverPlayer.serverLevel();
 
-            float mul = EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ColdModRegistry.Enchantments.WARMING), itemStack);
+            float baseMul = itemStack.is(ColdModRegistry.Tags.WARM_ARMORS) ? 1.6f : 1f;
+            float enchantMul = EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ColdModRegistry.Enchantments.WARMING), itemStack);
             return (int) (switch (armorItem.getType()) {
-                case HELMET, BOOTS -> flag ? 400 : 325;
-                case CHESTPLATE -> flag ? 1200 : 1000;
-                case LEGGINGS -> flag ? 1334 : 851;
+                case HELMET, BOOTS -> 325;
+                case CHESTPLATE -> 1000;
+                case LEGGINGS -> 851;
                 default -> 0;
-            } * (1 + mul * 0.65));
+            } * baseMul * (1 + enchantMul * 0.5));
         }
     }
 
