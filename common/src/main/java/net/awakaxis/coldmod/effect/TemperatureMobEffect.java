@@ -1,19 +1,31 @@
 package net.awakaxis.coldmod.effect;
 
 import com.mojang.serialization.Codec;
+import net.awakaxis.coldmod.ColdModCommon;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.Constants;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 public class TemperatureMobEffect extends MobEffect {
     public TemperatureMobEffect(MobEffectCategory category, int color) {
         super(category, color);
     }
+
+    public static final ResourceLocation SPEED_MODIFIER = ColdModCommon.id("effect.cold.speed");
+    public static final ResourceLocation ATTACK_SPEED_MODIFIER = ColdModCommon.id("effect.cold.attack_speed");
 
     @Override
     public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
@@ -69,6 +81,26 @@ public class TemperatureMobEffect extends MobEffect {
 
     public static TemperatureLevel getTemperatureLevel(int amplifier) {
         return TemperatureLevel.values()[Math.min(amplifier, TemperatureLevel.values().length)];
+    }
+
+    @Override
+    public void addAttributeModifiers(@NotNull AttributeMap attributeMap, int amplifier) {
+        AttributeInstance movementSpeed = attributeMap.getInstance(Attributes.MOVEMENT_SPEED);
+        AttributeInstance attackSpeed = attributeMap.getInstance(Attributes.ATTACK_SPEED);
+        assert  movementSpeed != null;
+        assert  attackSpeed != null;
+        if (TemperatureLevel.TOASTY.isOrWarmer(amplifier)) movementSpeed.addOrReplacePermanentModifier(new AttributeModifier(SPEED_MODIFIER, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        if (TemperatureLevel.FRIGID.isOrColder(amplifier)) movementSpeed.addOrReplacePermanentModifier(new AttributeModifier(SPEED_MODIFIER, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        if (TemperatureLevel.FREEZING.isOrColder(amplifier)) {
+            movementSpeed.addOrReplacePermanentModifier(new AttributeModifier(SPEED_MODIFIER, -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            attackSpeed.addOrReplacePermanentModifier(new AttributeModifier(ATTACK_SPEED_MODIFIER, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    @Override
+    public void removeAttributeModifiers(AttributeMap attributeMap) {
+        Objects.requireNonNull(attributeMap.getInstance(Attributes.MOVEMENT_SPEED)).removeModifier(SPEED_MODIFIER);
+        Objects.requireNonNull(attributeMap.getInstance(Attributes.ATTACK_SPEED)).removeModifier(ATTACK_SPEED_MODIFIER);
     }
 
     /**

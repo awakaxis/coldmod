@@ -1,5 +1,6 @@
 package net.awakaxis.coldmod.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.FoodDataExt;
 import net.awakaxis.coldmod.PlayerExt;
@@ -40,6 +41,12 @@ public abstract class PlayerMixin implements PlayerExt {
         if (food.is(ColdModRegistry.Tags.WARM_FOODS)) {
             ((Player) (Object) this).addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.WARM_MEAL, 8_400, 0, false, true));
         }
+    }
+
+    @ModifyReturnValue(method = {"getDestroySpeed", "getDigSpeed"}, at = @At("RETURN"))
+    private float coldmod$modifyDestroySpeed(float original) {
+        MobEffectInstance effectInstance = ((Player) (Object) this).getEffect(ColdModRegistry.MobEffects.TEMPERATURE);
+        return effectInstance != null && TemperatureMobEffect.TemperatureLevel.FREEZING.isOrColder(effectInstance.getAmplifier()) ? original * 0.3f : original;
     }
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
