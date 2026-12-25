@@ -54,7 +54,7 @@ public class ColdModConfig {
 
 
         builder.push("multipliers");
-        SUPER_COLD_MULTIPLIER = builder.comment("Multiplier applied to \"heat bonus\" while super cold.").define("super_cold_multiplier", 0.33f);
+        SUPER_COLD_MULTIPLIER = builder.comment("Multiplier applied to \"heat bonus\" while super cold.").define("super_cold_multiplier", 0.18f);
         THUNDERING_MULTIPLIER = builder.comment("Multiplier applied to \"heat bonus\" during a blizzard.").define("thunder_multiplier", 0.5f);
         RAINING_MULTIPLIER = builder.comment("Multiplier applied to \"heat bonus\" while it's snowing.").define("raining_multiplier", 0.75f);
         builder.pop();
