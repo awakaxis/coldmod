@@ -5,7 +5,9 @@ import net.awakaxis.coldmod.commands.ColdModCommand;
 import net.awakaxis.coldmod.platform.NeoForgePlatformHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -13,7 +15,9 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 @Mod(Constants.MOD_ID)
 public class ColdModNeoforge {
 
-    public ColdModNeoforge(IEventBus eventBus) {
+    public ColdModNeoforge(IEventBus eventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.SERVER, ColdModConfig.CONFIG_SPEC);
+
         ColdModCommon.init();
         NeoForgePlatformHelper.getRegisters().forEach(deferredRegister -> deferredRegister.register(eventBus));
         NeoForgePlatformHelper.COMMAND_ARGUMENT_TYPE_REGISTRY.register(eventBus);

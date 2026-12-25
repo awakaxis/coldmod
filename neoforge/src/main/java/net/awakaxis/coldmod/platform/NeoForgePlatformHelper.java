@@ -19,7 +19,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Set;
 import java.util.function.Supplier;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {

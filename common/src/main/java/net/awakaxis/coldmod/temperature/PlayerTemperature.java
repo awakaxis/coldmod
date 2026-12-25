@@ -1,8 +1,10 @@
 package net.awakaxis.coldmod.temperature;
 
+import net.awakaxis.coldmod.ColdModConfig;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.Constants;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
+import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -77,9 +79,9 @@ public class PlayerTemperature {
         BlockState blockState = serverLevel.getBlockState(playerPos);
         boolean flag = serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && (serverLevel.isRaining() || serverLevel.isThundering()); // todo: maybe tweak to just when thundering
         if (flag && isWater(blockState)) {
-            this.superColdTicks = 40;
+            this.superColdTicks = ColdModConfig.CONFIG.WATER_COLD_TICKS.get();
         } else if (superColdTicks == 0 && blockState.is(Blocks.POWDER_SNOW)) {
-            this.superColdTicks = 10;
+            this.superColdTicks = ColdModConfig.CONFIG.POWDER_SNOW_COLD_TICKS.get();
         } else if (this.superColdTicks > 0) {
             this.superColdTicks--;
         }
@@ -94,7 +96,11 @@ public class PlayerTemperature {
 
         for (ItemStack itemStack : this.serverPlayer.getArmorSlots()) modifier += getTemperatureModifierForStack(itemStack);
 
-        this.heatLowThreshold = (int) Math.ceil(modifier * (superColdTicks > 0 ? 0.33 : serverLevel.isThundering() ? 0.5 : serverLevel.isRaining() ? 0.75 : 1));
+        this.heatLowThreshold = (int) Math.ceil(modifier * (
+                superColdTicks > 0 ? ColdModConfig.CONFIG.SUPER_COLD_MULTIPLIER.get() :
+                serverLevel.isThundering() ? ColdModConfig.CONFIG.THUNDERING_MULTIPLIER.get() :
+                serverLevel.isRaining() ? ColdModConfig.CONFIG.RAINING_MULTIPLIER.get() : 1
+        ));
     }
 
     /**
@@ -125,12 +131,12 @@ public class PlayerTemperature {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         BlockPos playerPos = this.serverPlayer.blockPosition();
         int val =
-                superColdTicks > 0 ? 80 :
-                serverLevel.isThundering() ? 10 :
-                serverLevel.isRaining() || isWater(serverLevel.getBlockState(playerPos)) ? 5 :
-                2;
+                superColdTicks > 0 ? ColdModConfig.CONFIG.SUPER_COLD_HEAT.get() :
+                serverLevel.isThundering() ? ColdModConfig.CONFIG.THUNDERING_HEAT.get() :
+                serverLevel.isRaining() || isWater(serverLevel.getBlockState(playerPos)) ? ColdModConfig.CONFIG.RAINING_HEAT.get() :
+                ColdModConfig.CONFIG.PASSIVE_HEAT.get();
         // TODO: if the player is in an enclosed room with a glass roof they'll lose temperature quicker than they should
-        if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
+        if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= ColdModConfig.CONFIG.OUTSIDE_LIGHT_LEVEL.get()) {
             temperature = Math.max(heatLowThreshold, temperature - val);
         }
     }
@@ -143,12 +149,17 @@ public class PlayerTemperature {
 
         float heatSum = 0;
         List<PoiRecord> records = poiManager.getInRange(poiTypeHolder -> poiTypeHolder.is(ColdModRegistry.PoiTypes.HEAT_SOURCES), playerBlockPos, 16, PoiManager.Occupancy.ANY).sorted(Comparator.comparingDouble(o -> o.getPos().distSqr(playerBlockPos))).toList();
-        for (int i = 0; i < records.size(); i++) {
-            PoiRecord record = records.get(i);
+        int i = 0;
+        for (PoiRecord record : records) {
             BlockPos recordPos = record.getPos();
             BlockState recordState = serverLevel.getBlockState(recordPos);
             HeatProviders.HeatProvider provider = HeatProviders.providerForState(recordState);
-            if (provider == null) throw new IllegalStateException(String.format("PoiType %s exists in #coldmod:heat_sources but has no HeatProvider registered!", record.getPoiType()));
+            if (provider == null) {
+                if (!recordState.is(Blocks.AIR) && Services.PLATFORM.isDevelopmentEnvironment()) {
+                    Constants.LOGGER.warn("PoiType {} exists in #coldmod:heat_sources but has no HeatProvider registered!", record.getPoiType());
+                }
+                continue;
+            }
 
             // the closest point on the block's surface with respect to the player's position
             Vec3 blockFacePos = new Vec3(
@@ -161,14 +172,14 @@ public class PlayerTemperature {
             if (clampedDistToPlayer > provider.maxDistance()) continue;
 
             // scale the poi's heat value by distance to the player & reduce further for each subsequent heat source considered this tick.
-            float heatContributation = provider.getHeatForState(recordState);
-            heatContributation *= (float) ((provider.maxDistance() - clampedDistToPlayer) / provider.maxDistance());
-            heatContributation /= 1f + i * 0.65f;
+            float heatContribution = provider.getHeatForState(recordState);
+            heatContribution *= (float) ((provider.maxDistance() - clampedDistToPlayer) / provider.maxDistance());
+            heatContribution /= 1f + i * ColdModConfig.CONFIG.HEAT_SOURCE_FALLOFF.get();
 
-            heatSum += Math.max(0, heatContributation);
+            heatSum += Math.max(0, heatContribution);
             if (temperature + Math.ceil(heatSum) > TemperatureMobEffect.TemperatureLevel.TOASTY.getMaxTemperature()) break;
+            i++;
         }
-        Constants.LOGGER.info("applying {} heat from heat sources", heatSum);
         temperature = (int) Math.min(temperature + Math.ceil(heatSum), TemperatureMobEffect.TemperatureLevel.TOASTY.getMaxTemperature());
     }
 
