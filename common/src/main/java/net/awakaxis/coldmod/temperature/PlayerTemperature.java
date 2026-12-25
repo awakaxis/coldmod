@@ -31,6 +31,7 @@ public class PlayerTemperature {
     private int temperature;
     private int heatLowThreshold = 0;
     private int superColdTicks = 0;
+    private int toastyTicks = 0;
     private TemperatureMobEffect.TemperatureLevel previousLevel = null;
 
     public PlayerTemperature(ServerPlayer serverPlayer) {
@@ -67,6 +68,10 @@ public class PlayerTemperature {
 
     public int getTemperature() {
         return this.temperature;
+    }
+
+    public void setToastyTicks(int toastyTicks) {
+        this.toastyTicks = toastyTicks;
     }
 
     /**
@@ -185,6 +190,11 @@ public class PlayerTemperature {
     }
 
     private void updatePlayerTemperatureEffects() {
+        if (toastyTicks > 0) {
+            this.serverPlayer.forceAddEffect(TemperatureMobEffect.createInstance(TemperatureMobEffect.TemperatureLevel.TOASTY), null);
+            toastyTicks--;
+            return;
+        }
         for (TemperatureMobEffect.TemperatureLevel level : TemperatureMobEffect.TemperatureLevel.values()) {
             if (this.temperature >= level.getMinTemperature()) {
                 if (level != this.previousLevel) {

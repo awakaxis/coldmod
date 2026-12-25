@@ -100,6 +100,7 @@ public class ColdModRegistry {
 
         public static final TagKey<Item> WARM_ARMORS = TagKey.create(Registries.ITEM, ColdModCommon.id("warm_armors"));
         public static final TagKey<Item> WARM_FOODS = TagKey.create(Registries.ITEM, ColdModCommon.id("warm_foods"));
+        public static final TagKey<Item> TOASTY_FOODS = TagKey.create(Registries.ITEM, ColdModCommon.id("toasty_foods"));
     }
 
     public static void register() {

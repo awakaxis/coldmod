@@ -9,6 +9,7 @@ public class ColdModConfig {
 
     public final ModConfigSpec.ConfigValue<Integer> WATER_COLD_TICKS;
     public final ModConfigSpec.ConfigValue<Integer> POWDER_SNOW_COLD_TICKS;
+    public final ModConfigSpec.ConfigValue<Integer> TOASTY_FOOD_TICKS;
     public final ModConfigSpec.ConfigValue<Integer> WARM_MEAL_TICKS;
     public final ModConfigSpec.ConfigValue<Integer> OUTSIDE_LIGHT_LEVEL;
     public final ModConfigSpec.ConfigValue<Float> HEAT_SOURCE_FALLOFF;
@@ -35,6 +36,7 @@ public class ColdModConfig {
     private ColdModConfig(ModConfigSpec.Builder builder) {
         WATER_COLD_TICKS = builder.comment("For how many ticks after exiting water in snowy weather the player is \"super cold\" for.").define("water_cold_ticks", 40);
         POWDER_SNOW_COLD_TICKS = builder.comment("For how many ticks after exiting powder snow the player is \"super cold\" for.").define("powder_snow_cold_ticks", 10);
+        TOASTY_FOOD_TICKS = builder.comment("For how many ticks after consuming a \"toasty food\" item the player's temperature will be set to \"toasty\" for.").define("toasty_food_ticks", 600);
         WARM_MEAL_TICKS = builder.comment("For how many ticks after consuming a \"warm food\" item the player will receive the \"warm meal\" effect for.").define("warm_meal_ticks", 8_400);
         OUTSIDE_LIGHT_LEVEL = builder.comment("The SKY light level at and above which will be considered \"uncovered outdoors\" for the purpose of applying environmental heat loss.").define("outside_light_level", 10);
         HEAT_SOURCE_FALLOFF = builder.comment("The coefficient determining how diminishing of returns multiple heat sources being applied to the player in the same tick have, in the form of (1 + i * falloff). Higher values falloff quicker.").define("heat_source_falloff", 0.65f);

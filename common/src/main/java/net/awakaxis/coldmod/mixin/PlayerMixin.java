@@ -1,13 +1,12 @@
 package net.awakaxis.coldmod.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.awakaxis.coldmod.ColdModRegistry;
-import net.awakaxis.coldmod.FoodDataExt;
-import net.awakaxis.coldmod.PlayerExt;
+import net.awakaxis.coldmod.*;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
@@ -41,6 +40,9 @@ public abstract class PlayerMixin implements PlayerExt {
         Player self = ((Player) (Object) this);
         if (food.is(ColdModRegistry.Tags.WARM_FOODS)) {
             self.addEffect(new MobEffectInstance(ColdModRegistry.MobEffects.WARM_MEAL, ColdModConfig.CONFIG.WARM_MEAL_TICKS.get(), 0, false, true));
+        }
+        if (food.is(ColdModRegistry.Tags.TOASTY_FOODS)) {
+            ServerPlayerExt.of((ServerPlayer) self).coldmod$getTemperature().setToastyTicks(ColdModConfig.CONFIG.TOASTY_FOOD_TICKS.get());
         }
     }
 
