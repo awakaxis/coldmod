@@ -1,12 +1,15 @@
 package net.awakaxis.coldmod.temperature;
 
 import net.awakaxis.coldmod.ColdModRegistry;
+import net.awakaxis.coldmod.Constants;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +17,10 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.List;
 
 public class PlayerTemperature {
 
@@ -38,6 +45,8 @@ public class PlayerTemperature {
         applyLowerThreshold();
         applyEntropy();
         applyEnvironmentHeatLoss();
+
+        applyHeatSources();
 
         updatePlayerTemperatureEffects();
     }
@@ -124,6 +133,43 @@ public class PlayerTemperature {
         if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= 10) {
             temperature = Math.max(heatLowThreshold, temperature - val);
         }
+    }
+
+    private void applyHeatSources() {
+        ServerLevel serverLevel = this.serverPlayer.serverLevel();
+        Vec3 playerPos = this.serverPlayer.position();
+        BlockPos playerBlockPos = this.serverPlayer.blockPosition();
+        PoiManager poiManager = serverLevel.getPoiManager();
+
+        float heatSum = 0;
+        List<PoiRecord> records = poiManager.getInRange(poiTypeHolder -> poiTypeHolder.is(ColdModRegistry.PoiTypes.HEAT_SOURCES), playerBlockPos, 16, PoiManager.Occupancy.ANY).sorted(Comparator.comparingDouble(o -> o.getPos().distSqr(playerBlockPos))).toList();
+        for (int i = 0; i < records.size(); i++) {
+            PoiRecord record = records.get(i);
+            BlockPos recordPos = record.getPos();
+            BlockState recordState = serverLevel.getBlockState(recordPos);
+            HeatProviders.HeatProvider provider = HeatProviders.providerForState(recordState);
+            if (provider == null) throw new IllegalStateException(String.format("PoiType %s exists in #coldmod:heat_sources but has no HeatProvider registered!", record.getPoiType()));
+
+            // the closest point on the block's surface with respect to the player's position
+            Vec3 blockFacePos = new Vec3(
+                    Math.clamp(playerPos.x, recordPos.getX(), recordPos.getX() + 1),
+                    Math.clamp(playerPos.y, recordPos.getY(), recordPos.getY() + 1),
+                    Math.clamp(playerPos.z, recordPos.getZ(), recordPos.getZ() + 1)
+            );
+
+            double clampedDistToPlayer = playerPos.distanceTo(blockFacePos);
+            if (clampedDistToPlayer > provider.maxDistance()) continue;
+
+            // scale the poi's heat value by distance to the player & reduce further for each subsequent heat source considered this tick.
+            float heatContributation = provider.getHeatForState(recordState);
+            heatContributation *= (float) ((provider.maxDistance() - clampedDistToPlayer) / provider.maxDistance());
+            heatContributation /= 1f + i * 0.65f;
+
+            heatSum += Math.max(0, heatContributation);
+            if (temperature + Math.ceil(heatSum) > TemperatureMobEffect.TemperatureLevel.TOASTY.getMaxTemperature()) break;
+        }
+        Constants.LOGGER.info("applying {} heat from heat sources", heatSum);
+        temperature = (int) Math.min(temperature + Math.ceil(heatSum), TemperatureMobEffect.TemperatureLevel.TOASTY.getMaxTemperature());
     }
 
     private void updatePlayerTemperatureEffects() {
