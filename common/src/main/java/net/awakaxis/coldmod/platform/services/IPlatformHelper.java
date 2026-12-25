@@ -4,7 +4,9 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 
 import java.util.function.Supplier;
 
@@ -47,5 +49,7 @@ public interface IPlatformHelper {
     <T> Holder<T> registerForHolder(Registry<T> registry, ResourceLocation resourceLocation, Supplier<T> supplier);
 
     <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void registerArgumentType(ResourceLocation resourceLocation, Class<A> clazz, ArgumentTypeInfo<A, T> argumentTypeInfo);
+
+    void registerPoiType(ResourceKey<PoiType> key, PoiType poiType);
 
 }
