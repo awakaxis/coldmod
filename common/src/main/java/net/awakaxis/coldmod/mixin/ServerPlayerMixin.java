@@ -3,6 +3,7 @@ package net.awakaxis.coldmod.mixin;
 import com.mojang.authlib.GameProfile;
 import net.awakaxis.coldmod.ServerPlayerExt;
 import net.awakaxis.coldmod.temperature.PlayerTemperature;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,18 @@ public abstract class ServerPlayerMixin implements ServerPlayerExt {
     @Inject(method = "tick", at = @At("TAIL"))
     private void coldmod$tick(CallbackInfo ci) {
         coldmod$playerTemperature.tick();
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void coldmod$addAdditional(CompoundTag compound, CallbackInfo ci) {
+        coldmod$playerTemperature.save(compound);
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void coldmod$readAdditional(CompoundTag compound, CallbackInfo ci) {
+        if (compound.contains(PlayerTemperature.PLAYER_TEMPERATURE_TAG)) {
+            coldmod$playerTemperature.load(compound);
+        }
     }
 
 

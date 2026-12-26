@@ -7,6 +7,7 @@ import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
@@ -24,6 +25,12 @@ import java.util.Comparator;
 import java.util.List;
 
 public class PlayerTemperature {
+
+    public static final String PLAYER_TEMPERATURE_TAG = "playerTemperature";
+    private static final String TEMPERATURE_TAG = "temperature";
+    private static final String TOASTY_TICKS_TAG = "toastyTicks";
+    private static final String SUPER_COLD_TICKS_TAG = "superColdTicks";
+    private static final String ACTIVE_TAG = "active";
 
     private final ServerPlayer serverPlayer;
 
@@ -72,6 +79,23 @@ public class PlayerTemperature {
 
     public void setToastyTicks(int toastyTicks) {
         this.toastyTicks = toastyTicks;
+    }
+
+    public void save(CompoundTag root) {
+        CompoundTag playerTemperature = new CompoundTag();
+        playerTemperature.putInt(TEMPERATURE_TAG, this.temperature);
+        playerTemperature.putInt(TOASTY_TICKS_TAG, this.toastyTicks);
+        playerTemperature.putInt(SUPER_COLD_TICKS_TAG, this.superColdTicks);
+        playerTemperature.putBoolean(ACTIVE_TAG, this.active);
+        root.put(PLAYER_TEMPERATURE_TAG, playerTemperature);
+    }
+
+    public void load(CompoundTag root) {
+        CompoundTag playerTemperature = root.getCompound(PLAYER_TEMPERATURE_TAG);
+        this.temperature = playerTemperature.getInt(TEMPERATURE_TAG);
+        this.toastyTicks = playerTemperature.getInt(TOASTY_TICKS_TAG);
+        this.superColdTicks = playerTemperature.getInt(SUPER_COLD_TICKS_TAG);
+        this.active = playerTemperature.getBoolean(ACTIVE_TAG);
     }
 
     /**
