@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.LightLayer;
@@ -122,7 +121,11 @@ public class PlayerTemperature {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         int modifier = 0;
 
-        for (ItemStack itemStack : this.serverPlayer.getArmorSlots()) modifier += getTemperatureModifierForStack(itemStack);
+        int i = 0;
+        for (ItemStack itemStack : this.serverPlayer.getArmorSlots()) {
+            modifier += getTemperatureModifierForStack(itemStack, i);
+            i++;
+        }
 
         if (serverPlayer.hasEffect(ColdModRegistry.MobEffects.WARM_MEAL)) modifier *= 2;
 
@@ -230,20 +233,18 @@ public class PlayerTemperature {
         }
     }
 
-    private int getTemperatureModifierForStack(ItemStack itemStack) {
-        if (!(itemStack.getItem() instanceof ArmorItem armorItem)) return 0;
-        else {
-            ServerLevel serverLevel = this.serverPlayer.serverLevel();
+    private int getTemperatureModifierForStack(ItemStack itemStack, int slot) {
+        if (itemStack.isEmpty()) return 0;
+        ServerLevel serverLevel = this.serverPlayer.serverLevel();
 
-            float baseMul = itemStack.is(ColdModRegistry.Tags.WARM_ARMORS) ? 1.6f : 1f;
-            float enchantMul = EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ColdModRegistry.Enchantments.WARMING), itemStack);
-            return (int) (switch (armorItem.getType()) {
-                case HELMET, BOOTS -> 325;
-                case CHESTPLATE -> 1000;
-                case LEGGINGS -> 851;
-                default -> 0;
-            } * baseMul * (1 + enchantMul * 0.5));
-        }
+        float baseMul = itemStack.is(ColdModRegistry.Tags.WARM_ARMORS) ? 1.6f : 1f;
+        float enchantMul = EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ColdModRegistry.Enchantments.WARMING), itemStack);
+        return (int) (switch (slot) {
+            case 0, 3 -> 325; // boots, helmet
+            case 2 -> 1000; // chestplate
+            case 1 -> 851; // leggings
+            default -> 0;
+        } * baseMul * (1 + enchantMul * 0.5));
     }
 
     private static boolean isWater(BlockState state) {
