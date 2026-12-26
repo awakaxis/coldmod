@@ -23,7 +23,7 @@ public class HeatProviders {
     }
 
     /**
-     * Evaluates the {@link HeatFunction} with each state of each registered block, collects & returns any non-zero values.
+     * Evaluates the {@link HeatFunction} with each state of each registered block, collects and returns any non-zero values.
      * @return a set of every state that produces some temperature value
      */
     public static Set<BlockState> getBakedTemperatureStates() {
