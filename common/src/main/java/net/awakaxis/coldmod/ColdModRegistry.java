@@ -109,9 +109,10 @@ public class ColdModRegistry {
 
         HeatProviders.registerForBlock(new HeatProviders.HeatProvider(3, blockState -> blockState.getValue(AbstractFurnaceBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.WARM_HEAT) : 0),
                 Blocks.FURNACE,
-                Blocks.BLAST_FURNACE,
-                Blocks.SMOKER
+                Blocks.BLAST_FURNACE
         );
+
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(6, blockState -> blockState.getValue(AbstractFurnaceBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.WARM_HEAT) : 0), Blocks.SMOKER);
 
         HeatProviders.registerForBlock(new HeatProviders.HeatProvider(8, blockState -> blockState.getValue(CampfireBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_WARM_HEAT) : 0), Blocks.CAMPFIRE);
         HeatProviders.registerForBlock(new HeatProviders.HeatProvider(2.5, blockState -> blockState.getValue(CampfireBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.COLD_HEAT) : 0), Blocks.SOUL_CAMPFIRE);
