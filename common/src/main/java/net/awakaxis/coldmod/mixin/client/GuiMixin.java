@@ -6,9 +6,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.awakaxis.coldmod.ColdModCommon;
 import net.awakaxis.coldmod.ColdModRegistry;
 import net.awakaxis.coldmod.PlayerExt;
+import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.MobEffectTextureManager;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -76,5 +80,13 @@ public abstract class GuiMixin {
             }
             RenderSystem.disableBlend();
         }
+    }
+
+    @ModifyExpressionValue(method = "renderEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/MobEffectTextureManager;get(Lnet/minecraft/core/Holder;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
+    private TextureAtlasSprite coldmod$modifyIcon(TextureAtlasSprite original, @Local(name = "mobEffectInstance", ordinal = 0) MobEffectInstance mobEffectInstance, @Local MobEffectTextureManager mobEffectTextureManager) {
+        if (mobEffectInstance.is(ColdModRegistry.MobEffects.TEMPERATURE)) {
+            return ((TextureAtlasHolderAccessor)mobEffectTextureManager).coldmod$getSprite(ColdModCommon.id("temperature-" + TemperatureMobEffect.getTemperatureLevel(mobEffectInstance).getName()));
+        }
+        return original;
     }
 }

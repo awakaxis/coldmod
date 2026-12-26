@@ -158,6 +158,10 @@ public class TemperatureMobEffect extends MobEffect {
             return this.getMinTemperature() + temperatureRange - 1;
         }
 
+        public String getName() {
+            return this.displayName;
+        }
+
         public Component getDisplayName() {
             return Component.translatable(String.format("effect.%s.cold.%s", Constants.MOD_ID, this.displayName));
         }
