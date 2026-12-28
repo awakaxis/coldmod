@@ -2,7 +2,10 @@ package net.awakaxis.coldmod;
 
 
 import net.awakaxis.coldmod.commands.ColdModCommand;
+import net.awakaxis.coldmod.compat.CreateCompat;
+import net.awakaxis.coldmod.compat.FarmersDelightCompat;
 import net.awakaxis.coldmod.platform.NeoForgePlatformHelper;
+import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -17,6 +20,9 @@ public class ColdModNeoforge {
 
     public ColdModNeoforge(IEventBus eventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, ColdModConfig.CONFIG_SPEC);
+
+        if (Services.PLATFORM.isModLoaded("create")) {CreateCompat.registerHeatProviders();}
+        if (Services.PLATFORM.isModLoaded("farmersdelight")) {FarmersDelightCompat.registerHeatProviders();}
 
         ColdModCommon.init();
         NeoForgePlatformHelper.getRegisters().forEach(deferredRegister -> deferredRegister.register(eventBus));
