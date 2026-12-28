@@ -89,7 +89,7 @@ public class ColdModRegistry {
 
         public static void register() {
             // any heat providing states that already have PoiTypes should simply be added to #coldmod:heat_sources instead
-            Services.PLATFORM.registerPoiType(HEAT_PROVIDERS, new PoiType(HeatProviders.getBakedTemperatureStates().stream().filter(blockState -> !PoiTypesAccessor.getTypeByState().containsKey(blockState)).collect(Collectors.toSet()), 0, 16));
+            Services.PLATFORM.registerPoiType(HEAT_PROVIDERS, () -> new PoiType(HeatProviders.getBakedTemperatureStates().stream().filter(blockState -> !PoiTypesAccessor.getTypeByState().containsKey(blockState)).collect(Collectors.toSet()), 0, 16));
 
             Constants.LOGGER.info("Registered PoiTypes.");
         }

@@ -50,6 +50,6 @@ public interface IPlatformHelper {
 
     <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void registerArgumentType(ResourceLocation resourceLocation, Class<A> clazz, ArgumentTypeInfo<A, T> argumentTypeInfo);
 
-    void registerPoiType(ResourceKey<PoiType> key, PoiType poiType);
+    void registerPoiType(ResourceKey<PoiType> key, Supplier<PoiType> poiTypeSupplier);
 
 }

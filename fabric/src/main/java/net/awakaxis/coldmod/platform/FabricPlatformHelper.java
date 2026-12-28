@@ -51,7 +51,8 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public void registerPoiType(ResourceKey<PoiType> key, PoiType poiType) {
+    public void registerPoiType(ResourceKey<PoiType> key, Supplier<PoiType> poiTypeSupplier) {
+        PoiType poiType = poiTypeSupplier.get();
         Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, poiType);
         PoiTypes.registerBlockStates(BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(key), poiType.matchingStates());
     }

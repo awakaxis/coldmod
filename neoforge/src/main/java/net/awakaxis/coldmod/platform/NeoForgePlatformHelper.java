@@ -65,8 +65,8 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public void registerPoiType(ResourceKey<PoiType> key, PoiType poiType) {
+    public void registerPoiType(ResourceKey<PoiType> key, Supplier<PoiType> poiTypeSupplier) {
         DeferredRegister<PoiType> deferredRegister = (DeferredRegister<PoiType>) registers.computeIfAbsent(BuiltInRegistries.POINT_OF_INTEREST_TYPE, registry1 -> DeferredRegister.create(registry1, key.location().getNamespace()));
-        deferredRegister.register(key.location().getPath(), () -> poiType);
+        deferredRegister.register(key.location().getPath(), poiTypeSupplier);
     }
 }
