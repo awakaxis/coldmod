@@ -105,7 +105,7 @@ public class PlayerTemperature {
         BlockPos playerPos = serverPlayer.blockPosition();
         BlockState blockState = serverLevel.getBlockState(playerPos);
         boolean flag = serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && (serverLevel.isRaining() || serverLevel.isThundering()); // todo: maybe tweak to just when thundering
-        if (flag && isWater(blockState)) {
+        if (flag && isWater(blockState) && isOutdoors(serverLevel, playerPos)) {
             this.superColdTicks = ColdModConfig.CONFIG.WATER_COLD_TICKS.get();
         } else if (superColdTicks == 0 && blockState.is(Blocks.POWDER_SNOW)) {
             this.superColdTicks = ColdModConfig.CONFIG.POWDER_SNOW_COLD_TICKS.get();
@@ -169,7 +169,7 @@ public class PlayerTemperature {
                 serverLevel.isRaining() || isWater(serverLevel.getBlockState(playerPos)) ? ColdModConfig.CONFIG.RAINING_HEAT.get() :
                 ColdModConfig.CONFIG.PASSIVE_HEAT.get();
         // TODO: if the player is in an enclosed room with a glass roof they'll lose temperature quicker than they should
-        if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && serverLevel.getBrightness(LightLayer.SKY, playerPos) >= ColdModConfig.CONFIG.OUTSIDE_LIGHT_LEVEL.get()) {
+        if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && isOutdoors(serverLevel, playerPos)) {
             temperature = Math.max(heatLowThreshold, temperature - val);
         }
     }
@@ -249,5 +249,9 @@ public class PlayerTemperature {
 
     private static boolean isWater(BlockState state) {
         return state.getFluidState().is(FluidTags.WATER) || state.is(Blocks.WATER_CAULDRON);
+    }
+
+    private static boolean isOutdoors(ServerLevel serverLevel, BlockPos playerPos) {
+        return serverLevel.getBrightness(LightLayer.SKY, playerPos) >= ColdModConfig.CONFIG.OUTSIDE_LIGHT_LEVEL.get();
     }
 }
