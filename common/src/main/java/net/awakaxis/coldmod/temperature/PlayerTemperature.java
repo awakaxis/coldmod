@@ -187,8 +187,8 @@ public class PlayerTemperature {
             BlockPos recordPos = record.getPos();
             BlockState recordState = serverLevel.getBlockState(recordPos);
             HeatProviders.HeatProvider provider = HeatProviders.providerForState(recordState);
-            if (provider == null) {
-                if (!recordState.is(Blocks.AIR) && Services.PLATFORM.isDevelopmentEnvironment()) {
+            if (provider == null || provider.getHeatForState(recordState) == 0) {
+                if (provider == null && !recordState.is(Blocks.AIR) && Services.PLATFORM.isDevelopmentEnvironment()) {
                     Constants.LOGGER.warn("PoiType {} exists in #coldmod:heat_sources but has no HeatProvider registered!", record.getPoiType());
                 }
                 continue;
