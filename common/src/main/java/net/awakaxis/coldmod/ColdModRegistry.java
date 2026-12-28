@@ -117,12 +117,12 @@ public class ColdModRegistry {
 
         HeatProviders.registerForBlock(new HeatProviders.HeatProvider(6, blockState -> blockState.getValue(AbstractFurnaceBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.WARM_HEAT) : 0), Blocks.SMOKER);
 
-        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(8, blockState -> blockState.getValue(CampfireBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_WARM_HEAT) : 0), Blocks.CAMPFIRE);
-        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(2.5, blockState -> blockState.getValue(CampfireBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.COLD_HEAT) : 0), Blocks.SOUL_CAMPFIRE);
-        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(8, blockState -> ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_WARM_HEAT)), Blocks.FIRE);
-        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(2, blockState -> ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_COLD_HEAT)), Blocks.SOUL_FIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(4, blockState -> blockState.getValue(CampfireBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_WARM_HEAT) : 0), Blocks.CAMPFIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(3.5, blockState -> blockState.getValue(CampfireBlock.LIT) ? ColdModConfig.getOrDefault(ColdModConfig.CONFIG.COLD_HEAT) : 0), Blocks.SOUL_CAMPFIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(4, blockState -> ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_WARM_HEAT)), Blocks.FIRE);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(3.5, blockState -> ColdModConfig.getOrDefault(ColdModConfig.CONFIG.VERY_COLD_HEAT)), Blocks.SOUL_FIRE);
 
-        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(2.5, blockState -> ColdModConfig.getOrDefault(ColdModConfig.CONFIG.HOT_HEAT)), Blocks.LAVA_CAULDRON);
+        HeatProviders.registerForBlock(new HeatProviders.HeatProvider(1, blockState -> ColdModConfig.getOrDefault(ColdModConfig.CONFIG.HOT_HEAT)), Blocks.LAVA_CAULDRON);
         // we have to register providers for empty cauldrons and layered cauldrons otherwise PlayerTemperature will throw
         HeatProviders.registerForBlock(new HeatProviders.HeatProvider(0, blockState -> 0), Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
 
