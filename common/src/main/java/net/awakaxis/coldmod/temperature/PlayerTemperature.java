@@ -6,6 +6,7 @@ import net.awakaxis.coldmod.Constants;
 import net.awakaxis.coldmod.effect.TemperatureMobEffect;
 import net.awakaxis.coldmod.platform.Services;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -55,6 +57,7 @@ public class PlayerTemperature {
         applyEnvironmentHeatLoss();
 
         applyHeatSources();
+        applyWarmWater();
 
         updatePlayerTemperatureEffects();
     }
@@ -104,7 +107,8 @@ public class PlayerTemperature {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         BlockPos playerPos = serverPlayer.blockPosition();
         BlockState blockState = serverLevel.getBlockState(playerPos);
-        boolean flag = serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && (serverLevel.isRaining() || serverLevel.isThundering()); // todo: maybe tweak to just when thundering
+        Holder<Biome> biomeHolder = serverLevel.getBiome(playerPos);
+        boolean flag = !biomeHolder.is(ColdModRegistry.Tags.WARM_WATER_BIOMES) && biomeHolder.value().coldEnoughToSnow(playerPos) && (serverLevel.isRaining() || serverLevel.isThundering()); // todo: maybe tweak to just when thundering
         if (flag && isWater(blockState) && isOutdoors(serverLevel, playerPos)) {
             this.superColdTicks = ColdModConfig.CONFIG.WATER_COLD_TICKS.get();
         } else if (superColdTicks == 0 && blockState.is(Blocks.POWDER_SNOW)) {
@@ -163,13 +167,14 @@ public class PlayerTemperature {
     private void applyEnvironmentHeatLoss() {
         ServerLevel serverLevel = this.serverPlayer.serverLevel();
         BlockPos playerPos = this.serverPlayer.blockPosition();
+        Holder<Biome> biomeHolder = serverLevel.getBiome(playerPos);
         int val =
                 superColdTicks > 0 ? ColdModConfig.CONFIG.SUPER_COLD_HEAT.get() :
                 serverLevel.isThundering() ? ColdModConfig.CONFIG.THUNDERING_HEAT.get() :
-                serverLevel.isRaining() || isWater(serverLevel.getBlockState(playerPos)) ? ColdModConfig.CONFIG.RAINING_HEAT.get() :
+                serverLevel.isRaining() || (isWater(serverLevel.getBlockState(playerPos)) && !biomeHolder.is(ColdModRegistry.Tags.WARM_WATER_BIOMES)) ? ColdModConfig.CONFIG.RAINING_HEAT.get() :
                 ColdModConfig.CONFIG.PASSIVE_HEAT.get();
         // TODO: if the player is in an enclosed room with a glass roof they'll lose temperature quicker than they should
-        if (temperature > heatLowThreshold && serverLevel.getBiome(playerPos).value().coldEnoughToSnow(playerPos) && isOutdoors(serverLevel, playerPos)) {
+        if (temperature > heatLowThreshold && biomeHolder.value().coldEnoughToSnow(playerPos) && isOutdoors(serverLevel, playerPos)) {
             temperature = Math.max(heatLowThreshold, temperature - val);
         }
     }
@@ -214,6 +219,16 @@ public class PlayerTemperature {
             i++;
         }
         temperature = (int) Math.min(temperature + Math.ceil(heatSum), TemperatureMobEffect.TemperatureLevel.TOASTY.getMaxTemperature());
+    }
+
+    private void applyWarmWater() {
+        ServerLevel serverLevel = this.serverPlayer.serverLevel();
+        BlockPos playerPos = this.serverPlayer.blockPosition();
+        Holder<Biome> biomeHolder = serverLevel.getBiome(playerPos);
+
+        if (isWater(serverLevel.getBlockState(playerPos)) && biomeHolder.is(ColdModRegistry.Tags.WARM_WATER_BIOMES)) {
+            temperature = Math.min(temperature + ColdModConfig.CONFIG.WARM_WATER_HEAT.get(), TemperatureMobEffect.TemperatureLevel.TOASTY.getMaxTemperature());
+        }
     }
 
     private void updatePlayerTemperatureEffects() {

@@ -26,6 +26,7 @@ public class ColdModConfig {
     public final ModConfigSpec.ConfigValue<Integer> SUPER_COLD_HEAT;
     public final ModConfigSpec.ConfigValue<Integer> THUNDERING_HEAT;
     public final ModConfigSpec.ConfigValue<Integer> RAINING_HEAT;
+    public final ModConfigSpec.ConfigValue<Integer> WARM_WATER_HEAT;
     public final ModConfigSpec.ConfigValue<Integer> PASSIVE_HEAT;
 
     // multipliers
@@ -54,6 +55,7 @@ public class ColdModConfig {
         SUPER_COLD_HEAT = builder.comment("How much temperature per tick to remove from the player's temperature while super cold.").define("super_cold_heat_value", 80);
         THUNDERING_HEAT = builder.comment("How much temperature per tick to remove from the player's temperature during a blizzard.").define("thundering_heat_value", 10);
         RAINING_HEAT = builder.comment("How much temperature per tick to remove from the player's temperature while snowing or while in water.").define("raining_heat_value", 5);
+        WARM_WATER_HEAT = builder.comment("How much temperature per tick to add to the player's temperature while in warm water.").define("warm_water_heat_value", 7);
         PASSIVE_HEAT = builder.comment("How much temperature per tick to remove from the player's temperature always.").define("passive_heat_value", 2);
 
 
