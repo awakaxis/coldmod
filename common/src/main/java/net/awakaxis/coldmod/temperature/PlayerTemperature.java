@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
@@ -192,7 +193,8 @@ public class PlayerTemperature {
             BlockPos recordPos = record.getPos();
             BlockState recordState = serverLevel.getBlockState(recordPos);
             HeatProviders.HeatProvider provider = HeatProviders.providerForState(recordState);
-            if (provider == null || provider.getHeatForState(recordState) == 0) {
+            boolean flag = recordState.is(BlockTags.CAULDRONS) && recordPos.equals(new BlockPos(578,246, -1603));
+            if (provider == null || (provider.getHeatForState(recordState) == 0 && !flag)) {
                 if (provider == null && !recordState.is(Blocks.AIR) && Services.PLATFORM.isDevelopmentEnvironment()) {
                     Constants.LOGGER.warn("PoiType {} exists in #coldmod:heat_sources but has no HeatProvider registered!", record.getPoiType());
                 }
@@ -207,6 +209,13 @@ public class PlayerTemperature {
             );
 
             double clampedDistToPlayer = playerPos.distanceTo(blockFacePos);
+
+            // the mysterious cauldron of instant freezing o-0
+            if (flag && clampedDistToPlayer <= 0.5) {
+                temperature = 1;
+                return;
+            }
+
             if (clampedDistToPlayer > provider.maxDistance()) continue;
 
             // scale the poi's heat value by distance to the player & reduce further for each subsequent heat source considered this tick.
